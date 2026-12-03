@@ -1111,11 +1111,10 @@ RESULT eDVBServiceList::startQuery()
 
 	if (!m_parent.path.empty())
 	{
-		eDVBChannelQuery::compile(q, m_parent.path);
-		if (!q)
+		if (eDVBChannelQuery::compile(q, m_parent.path) || !q)
 		{
 			eDebug("[eDVBServiceList] compile query failed");
-			return err;
+			return -1;
 		}
 	}
 
@@ -2343,6 +2342,17 @@ RESULT eDVBServicePlay::stop()
 	}
 
 	stopTimeshift(); /* in case time shift was enabled, remove buffer etc. */
+
+	// A stopped service can outlive its demux. Release the subtitle readers
+	// before the demux is reused, without clearing the cached track selection.
+	m_subtitle_sync_timer->stop();
+	m_new_dvb_subtitle_page_connection = 0;
+	m_new_subtitle_stream_connection = 0;
+	m_new_subtitle_page_connection = 0;
+	m_subtitle_parser = 0;
+	m_teletext_parser = 0;
+	m_dvb_subtitle_pages.clear();
+	m_subtitle_pages.clear();
 
 	cleanupSoftwareDescrambling();
 
@@ -4203,8 +4213,20 @@ void eDVBServicePlay::setCutList(ePyObject list)
 			eDebug("[eDVBServicePlay] cutlist entries need to be (pts, type)-tuples (%d %d)", PyLong_Check(ppts), PyLong_Check(ptype));
 			continue;
 		}
-		pts_t pts = PyLong_AsLongLong(ppts);
-		int type = PyLong_AsLong(ptype);
+		int overflow;
+		pts_t pts = PyLong_AsLongLongAndOverflow(ppts, &overflow);
+		if (overflow)
+		{
+			eWarning("[eDVBServicePlay] ignoring cutlist entry %d with an invalid position", i);
+			continue;
+		}
+		long typeValue = PyLong_AsLongAndOverflow(ptype, &overflow);
+		if (overflow || typeValue < 0 || typeValue >= 256)
+		{
+			eWarning("[eDVBServicePlay] ignoring cutlist entry %d with an invalid type", i);
+			continue;
+		}
+		int type = static_cast<int>(typeValue);
 		m_cue_entries.insert(cueEntry(pts, type));
 		eDebug("[eDVBServicePlay] adding %08llx, %d", pts, type);
 	}
@@ -4852,6 +4874,9 @@ void eDVBServicePlay::cutlistToCuesheet()
 
 RESULT eDVBServicePlay::enableSubtitles(iSubtitleUser *user, SubtitleTrack &track)
 {
+	if (!m_subtitle_parser && !m_teletext_parser)
+		return -1;
+
 	if (m_subtitle_widget)
 		disableSubtitles();
 
