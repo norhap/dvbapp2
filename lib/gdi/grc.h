@@ -429,6 +429,7 @@ protected:
 	uint64_t m_nativeSpinnerStart = 0;
 	void drawNativeSpinner();
 	void discardOpcode(const gOpcode *opcode);
+	virtual void fillTextBackground(const gRegion &clip);
 
 public:
 	virtual void exec(const gOpcode *opcode);
