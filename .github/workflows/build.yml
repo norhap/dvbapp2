@@ -2,7 +2,7 @@ name: enigma2 build
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, egl-next ]
   pull_request:
     branches: [ master ]
   workflow_dispatch:

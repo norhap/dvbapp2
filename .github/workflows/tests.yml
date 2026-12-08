@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - egl-next
   pull_request:
 
 jobs:
