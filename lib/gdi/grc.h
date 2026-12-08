@@ -13,6 +13,8 @@
 
 #include <pthread.h>
 #include <atomic>
+#include <functional>
+#include <future>
 #include <stack>
 #include <list>
 #include <vector>
@@ -81,6 +83,7 @@ struct gOpcode
 		setCompositing,
 		sendShow,
 		sendHide,
+		invoke,
 #ifdef USE_LIBVUGLES2
 		sendShowItem,
 		setFlush,
@@ -197,6 +200,9 @@ struct gOpcode
 
 		gCompositingData *setCompositing;
 
+		// The receiving DC must forward invoke to gDC::exec or discardOpcode.
+		std::packaged_task<void()> *invoke;
+
 		struct psetShowHideInfo
 		{
 			ePoint point;
@@ -263,6 +269,8 @@ public:
 	virtual ~gRC();
 
 	void submit(const gOpcode &o);
+	// Synchronous; callers must not hold locks needed by the render thread.
+	void invoke(const std::function<void()> &function, gDC *dc = nullptr);
 
 #ifdef CONFIG_ION
 	void lock();

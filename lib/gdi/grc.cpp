@@ -1,6 +1,7 @@
 #include <unistd.h>
 #include <fstream>
 #include <algorithm>
+#include <memory>
 #include <lib/gdi/grc.h>
 #include <lib/gdi/font.h>
 #include <lib/base/init.h>
@@ -115,7 +116,7 @@ void gRC::submit(const gOpcode &o)
 		queue[wp++] = o;
 		if (wp == MAXSIZE)
 			wp = 0;
-		if (o.opcode == gOpcode::flush || o.opcode == gOpcode::shutdown || o.opcode == gOpcode::notify)
+		if (o.opcode == gOpcode::flush || o.opcode == gOpcode::shutdown || o.opcode == gOpcode::notify || o.opcode == gOpcode::invoke)
 #ifndef SYNC_PAINT
 			pthread_cond_signal(&cond); // wakeup gdi thread
 		pthread_mutex_unlock(&mutex);
@@ -124,6 +125,27 @@ void gRC::submit(const gOpcode &o)
 #endif
 		break;
 	}
+}
+
+void gRC::invoke(const std::function<void()> &function, gDC *dc)
+{
+#ifndef SYNC_PAINT
+	if (pthread_equal(pthread_self(), the_thread))
+	{
+		function();
+		return;
+	}
+#endif
+	std::unique_ptr<std::packaged_task<void()>> task(new std::packaged_task<void()>(function));
+	std::future<void> result = task->get_future();
+	gOpcode op;
+	op.opcode = gOpcode::invoke;
+	op.dc = dc;
+	if (dc)
+		dc->AddRef();
+	op.parm.invoke = task.release();
+	submit(op);
+	result.get();
 }
 
 void *gRC::thread()
@@ -161,6 +183,11 @@ void *gRC::thread()
 				break;
 			else if (o.opcode == gOpcode::notify)
 				need_notify = 1;
+			else if (o.opcode == gOpcode::invoke && !o.dc)
+			{
+				std::unique_ptr<std::packaged_task<void()>> task(o.parm.invoke);
+				(*task)();
+			}
 			else if (o.opcode == gOpcode::setCompositing)
 			{
 				m_compositing = o.parm.setCompositing;
@@ -901,6 +928,12 @@ void gDC::discardOpcode(const gOpcode *o)
 	case gOpcode::shutdown:
 	case gOpcode::setCompositing:
 		break;
+	case gOpcode::invoke:
+	{
+		std::unique_ptr<std::packaged_task<void()>> task(o->parm.invoke);
+		(*task)();
+		break;
+	}
 	}
 }
 
@@ -942,6 +975,12 @@ void gDC::exec(const gOpcode *o)
 {
 	switch (o->opcode)
 	{
+	case gOpcode::invoke:
+	{
+		std::unique_ptr<std::packaged_task<void()>> task(o->parm.invoke);
+		(*task)();
+		break;
+	}
 	case gOpcode::setBackgroundColor:
 		m_background_color = o->parm.setColor->color;
 		m_background_color_rgb = getRGB(m_background_color);

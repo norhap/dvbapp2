@@ -79,3 +79,17 @@ version-intermediate.h:
 enigma2$(EXEEXT): $(enigma2_OBJECTS) $(enigma2_DEPENDENCIES) $(enigma2_LDADD_WHOLE)
 	$(AM_V_CXXLD)$(CXXLD) $(AM_CXXFLAGS) $(CXXFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@ $(enigma2_LDFLAGS) $(enigma2_OBJECTS) \
 		-Wl,--whole-archive $(enigma2_LDADD_WHOLE) -Wl,--no-whole-archive $(enigma2_LDADD) $(LIBS)
+
+EXTRA_DIST = test_render_thread.cpp
+CLEANFILES = test_render_thread.o enigma-test.o test_render_thread$(EXEEXT)
+
+enigma-test.o: enigma.o
+	$(AM_V_GEN)objcopy --redefine-sym main=enigma_app_main $< $@
+
+test_render_thread$(EXEEXT): test_render_thread.o enigma-test.o bsod.o version_info.o $(enigma2_LDADD_WHOLE)
+	$(AM_V_CXXLD)$(CXXLD) $(AM_CXXFLAGS) $(CXXFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@ $(enigma2_LDFLAGS) \
+		test_render_thread.o enigma-test.o bsod.o version_info.o \
+		-Wl,--whole-archive $(enigma2_LDADD_WHOLE) -Wl,--no-whole-archive $(enigma2_LDADD) $(LIBS)
+
+check-local: test_render_thread$(EXEEXT)
+	timeout 30s ./test_render_thread$(EXEEXT)
