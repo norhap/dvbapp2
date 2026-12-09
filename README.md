@@ -27,10 +27,10 @@
 
 ## Experimental GLES shader checks ##
 
-The `egl-next` branch can compile the experimental GLES2 text shader with
+The `egl-next` branch can compile the experimental GLES2 text and basic drawing shaders with
 `--enable-gles-shaders` (requires the `egl` and `glesv2` development packages).
 After building, `make -C main check` runs a headless Mesa software-rendering
-test. This option does **not** enable an EGL renderer or configure an OE-Alliance
+tests. This option does **not** enable an EGL renderer or configure an OE-Alliance
 image build; framebuffer remains the active renderer.
 
 # Building Instructions #
