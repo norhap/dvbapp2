@@ -46,7 +46,16 @@ tests suspension and restart with a pbuffer. It is not a main DC and is never
 selected automatically; it is not the accelerated openATV backend. Native
 window ownership, Vu+ animations and graphics handover remain unimplemented.
 The optional `--enable-egl-native-tests` adds X11 window lifecycle tests; the
-CI runs them with Xvfb and Mesa. This does not test the Vu+ NXPL provider.
+CI runs them with Xvfb and Mesa. A separate mock NXPL test exercises the Vu+
+window provider's resource lifecycle, not its proprietary ABI or hardware.
+`--enable-vuplus-egl-provider` additionally builds that provider with the
+`nxpl` development package and requires `--enable-gles-shaders`. It does not
+select it for display. Unlike openATV, it does not clear the legacy framebuffer;
+graphics handover is not yet implemented. Suspend the provider only after closing
+EGL, and keep it alive across suspend/resume. Following openATV, NXPL teardown is
+disabled by default; `E2EGL_VUPLUS_RELEASE_NXPL=1` enables unregistering, and
+`E2EGL_VUPLUS_UNINIT_NEXUS=1` additionally enables Nexus client uninitialization.
+Those teardown options are unverified on hardware and can cause shutdown crashes.
 After building, `make -C main check` runs headless Mesa software-rendering
 tests. This option does **not** enable an EGL renderer or configure an OE-Alliance
 image build; framebuffer remains the active renderer.

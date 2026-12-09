@@ -354,6 +354,16 @@ AS_IF([test "x$enable_gles_shaders" = "xyes"], [
 ])
 AM_CONDITIONAL([ENABLE_GLES_SHADERS], [test "x$enable_gles_shaders" = "xyes"])
 
+AC_ARG_ENABLE([vuplus-egl-provider],
+	AS_HELP_STRING([--enable-vuplus-egl-provider], [build the experimental Vu+ NXPL window provider]),
+	[enable_vuplus_egl_provider="$enableval"], [enable_vuplus_egl_provider=no])
+AS_CASE([$enable_vuplus_egl_provider], [yes|no], [], [AC_MSG_ERROR([--enable-vuplus-egl-provider accepts yes or no])])
+AS_IF([test "x$enable_vuplus_egl_provider" = "xyes"], [
+	AS_IF([test "x$enable_gles_shaders" != "xyes"], [AC_MSG_ERROR([--enable-vuplus-egl-provider requires --enable-gles-shaders])])
+	PKG_CHECK_MODULES([NXPL], [nxpl])
+])
+AM_CONDITIONAL([ENABLE_VUPLUS_EGL_PROVIDER], [test "x$enable_vuplus_egl_provider" = "xyes"])
+
 AC_ARG_ENABLE([egl-native-tests],
 	AS_HELP_STRING([--enable-egl-native-tests], [build experimental X11 EGL window tests]),
 	[enable_egl_native_tests="$enableval"], [enable_egl_native_tests=no])
