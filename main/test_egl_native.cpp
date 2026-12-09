@@ -89,6 +89,9 @@ public:
 
 void testEglNative(gRC &rc)
 {
+	// Keep Xvfb from resetting between the provider's close and reopen.
+	Display *keepAlive = XOpenDisplay(nullptr);
+	assert(keepAlive);
 	gAccel accel;
 	ePtr<gPixmap> pixmap = new gPixmap(eSize(16, 16), 32, gPixmap::accelNever);
 	std::memset(pixmap->surface->data, 0, pixmap->surface->stride * pixmap->surface->y);
@@ -239,4 +242,5 @@ void testEglNative(gRC &rc)
 	});
 	fallbackDC = nullptr;
 	fallbackPixmap = nullptr;
+	XCloseDisplay(keepAlive);
 }
