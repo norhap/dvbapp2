@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <cassert>
+#include <cstdlib>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -14,6 +15,9 @@ void testGlesShader();
 void testEglContext();
 void testEglTextPipeline(gRC &rc, const char *fontPath);
 void testEglDC(gRC &rc);
+#endif
+#ifdef ENABLE_EGL_NATIVE_TESTS
+void testEglNative(gRC &rc);
 #endif
 
 class TestDC : public gDC
@@ -95,6 +99,10 @@ int main(int argc, char **argv)
 	rc->invoke([]() { testEglContext(); });
 	testEglDC(*rc);
 	testEglTextPipeline(*rc, argv[1]);
+#endif
+#ifdef ENABLE_EGL_NATIVE_TESTS
+	if (std::getenv("E2EGL_TEST_NATIVE_WINDOW"))
+		testEglNative(*rc);
 #endif
 	rc = nullptr;
 	testGlyphDispatch(argv[1]);

@@ -25,7 +25,7 @@ jobs:
         if: matrix.variant == 'gles-shaders'
         run: |
           apt-get update
-          apt-get install -y libegl-dev libgles-dev libgl1-mesa-dri
+          apt-get install -y libegl-dev libgles-dev libgl1-mesa-dri libx11-dev xvfb xauth
 
       - name: Build enigma2
         env:
@@ -38,12 +38,17 @@ jobs:
           export LIBS="-L/usr/lib/x86_64-linux-gnu -lpython3.13"
           export CPPFLAGS="-I/usr/include/python3.13"
           shader_option=--disable-gles-shaders
+          native_option=--disable-egl-native-tests
           if [ "$BUILD_VARIANT" = gles-shaders ]; then
             shader_option=--enable-gles-shaders
+            native_option=--enable-egl-native-tests
           fi
-          ./configure PYTHON=python3.13 --with-libsdl=no --with-boxtype=nobox --enable-dependency-tracking ac_cv_prog_c_openmp=-fopenmp --with-gstversion=1.0 --with-textlcd "$shader_option"
+          ./configure PYTHON=python3.13 --with-libsdl=no --with-boxtype=nobox --enable-dependency-tracking ac_cv_prog_c_openmp=-fopenmp --with-gstversion=1.0 --with-textlcd "$shader_option" "$native_option"
           make
           export LD_LIBRARY_PATH="$(pkg-config --variable=libdir tuxbox-tuxtxt):/usr/local/lib:${LD_LIBRARY_PATH:-}"
           make -C main check
+          if [ "$BUILD_VARIANT" = gles-shaders ]; then
+            xvfb-run -a env EGL_PLATFORM=x11 LIBGL_ALWAYS_SOFTWARE=1 E2EGL_TEST_NATIVE_WINDOW=1 timeout 30s ./main/test_render_thread ./data/fonts/DejaVuSans.ttf
+          fi
           python3.13 -m compileall .
           echo done!

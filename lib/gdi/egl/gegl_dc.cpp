@@ -9,7 +9,7 @@ gEGLDC::gEGLDC(gPixmap *pixmap) : gDC(pixmap)
 
 gEGLDC::~gEGLDC()
 {
-	if (m_contextOpen)
+	if (m_contextOpen || m_provider)
 		eWarning("[gEGLDC] destroyed without suspending on the render thread");
 }
 
@@ -18,17 +18,39 @@ bool gEGLDC::startPbuffer(EGLNativeDisplayType display)
 	return start(display, EGLNativeWindowType(), true);
 }
 
-bool gEGLDC::startWindow(EGLNativeDisplayType display, EGLNativeWindowType window)
+bool gEGLDC::startWindow(INativeWindowProvider &provider)
 {
-	return start(display, window, false);
+	if (m_contextOpen || m_provider || !validSurface()) {
+		eWarning("[gEGLDC] cannot start native window with active resources or invalid surface");
+		return false;
+	}
+	m_owner = std::this_thread::get_id();
+	m_provider = &provider;
+	if (!provider.init(m_pixmap->surface->x, m_pixmap->surface->y)) {
+		eWarning("[gEGLDC] native window initialization failed");
+		if (!suspend())
+			eWarning("[gEGLDC] native window cleanup requires a retry");
+		return false;
+	}
+	if (!start(provider.getNativeDisplay(), provider.getNativeWindow(), false)) {
+		if (!suspend())
+			eWarning("[gEGLDC] native window cleanup requires a retry");
+		return false;
+	}
+	return true;
+}
+
+bool gEGLDC::validSurface() const
+{
+	return m_pixmap && m_pixmap->surface && m_pixmap->surface->bpp == 32 &&
+		m_pixmap->surface->bypp == 4 && m_pixmap->surface->data &&
+		m_pixmap->surface->x > 0 && m_pixmap->surface->y > 0 &&
+		m_pixmap->surface->stride > 0 && m_pixmap->surface->x <= m_pixmap->surface->stride / 4;
 }
 
 bool gEGLDC::start(EGLNativeDisplayType display, EGLNativeWindowType window, bool pbuffer)
 {
-	if (m_contextOpen || !m_pixmap || !m_pixmap->surface || m_pixmap->surface->bpp != 32 ||
-		m_pixmap->surface->bypp != 4 || !m_pixmap->surface->data ||
-		m_pixmap->surface->x <= 0 || m_pixmap->surface->y <= 0 ||
-		m_pixmap->surface->stride <= 0 || m_pixmap->surface->x > m_pixmap->surface->stride / 4) {
+	if (m_contextOpen || (pbuffer && m_provider) || !validSurface()) {
 		eWarning("[gEGLDC] already started or invalid 32-bit surface");
 		return false;
 	}
@@ -39,7 +61,7 @@ bool gEGLDC::start(EGLNativeDisplayType display, EGLNativeWindowType window, boo
 		m_context.initWindow(display, window, width, height);
 	if (!opened) {
 		m_contextOpen = !m_context.close();
-		if (!m_contextOpen)
+		if (!m_contextOpen && !m_provider)
 			m_owner = std::thread::id();
 		return false;
 	}
@@ -50,7 +72,7 @@ bool gEGLDC::start(EGLNativeDisplayType display, EGLNativeWindowType window, boo
 		eWarning("[gEGLDC] texture shader initialization failed");
 		gles::version = m_previousGlesVersion;
 		m_contextOpen = !m_context.close();
-		if (!m_contextOpen)
+		if (!m_contextOpen && !m_provider)
 			m_owner = std::thread::id();
 		return false;
 	}
@@ -112,23 +134,30 @@ void gEGLDC::exec(const gOpcode *opcode)
 
 bool gEGLDC::suspend()
 {
-	if (m_contextOpen && m_owner != std::this_thread::get_id()) {
+	if ((m_contextOpen || m_provider) && m_owner != std::this_thread::get_id()) {
 		eWarning("[gEGLDC] suspend called outside the render thread");
 		return false;
 	}
 	m_suspended.store(true);
-	if (!m_contextOpen)
-		return true;
-	if (m_shaderReady) {
+	if (m_contextOpen && m_shaderReady) {
 		if (!m_context.makeCurrent())
 			return false;
 		m_shader.release();
 		m_shaderReady = false;
 		gles::version = m_previousGlesVersion;
 	}
-	if (!m_context.close())
-		return false;
-	m_contextOpen = false;
+	if (m_contextOpen) {
+		if (!m_context.close())
+			return false;
+		m_contextOpen = false;
+	}
+	if (m_provider) {
+		if (!m_provider->suspend()) {
+			eWarning("[gEGLDC] native window suspension failed");
+			return false;
+		}
+		m_provider = nullptr;
+	}
 	m_owner = std::thread::id();
 	return true;
 }
