@@ -242,5 +242,55 @@ void testEglNative(gRC &rc)
 	});
 	fallbackDC = nullptr;
 	fallbackPixmap = nullptr;
+
+	ePtr<gPixmap> sharedPixmap = new gPixmap(eSize(16, 16), 32, gPixmap::accelNever);
+	std::memset(sharedPixmap->surface->data, 0, sharedPixmap->surface->stride * 16);
+	ePtr<gDC> sharedDC = new gDC(sharedPixmap);
+	gEGLPresenter presenter(sharedPixmap);
+	X11TestWindow sharedWindow;
+	std::vector<uint8_t> sharedVisible;
+	bool rejectFallback = false;
+	rc.invoke([&]() {
+		assert(presenter.startWindowWithFallback(sharedWindow, [&](gPixmap &source) {
+			assert(eglGetCurrentContext() == EGL_NO_CONTEXT);
+			if (rejectFallback)
+				return false;
+			const uint8_t *data = static_cast<const uint8_t *>(source.surface->data);
+			sharedVisible.assign(data, data + source.surface->stride * source.surface->y);
+			return true;
+		}));
+	});
+	{
+		gPainter painter(sharedDC);
+		painter.resetClip(gRegion(eRect(0, 0, 4, 4)));
+		painter.setForegroundColor(gRGB(255, 0, 0));
+		painter.fill(eRect(0, 0, 2, 2));
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(presenter.presentFrame());
+		sharedWindow.checkRedPixel();
+		sharedPixmap->surface->x = 15;
+		rejectFallback = true;
+		assert(!presenter.presentFrame() && presenter.isSuspended());
+		sharedPixmap->surface->x = 16;
+		rejectFallback = false;
+		assert(presenter.retryFallback() && presenter.usingFallback());
+		assert(sharedVisible[2] == 255);
+	});
+	{
+		gPainter painter(sharedDC);
+		painter.fill(eRect(0, 0, 8, 8));
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(presenter.presentFrame());
+		const int stride = sharedPixmap->surface->stride;
+		assert(sharedVisible[3 * stride + 3 * 4 + 2] == 255);
+		assert(sharedVisible[6 * stride + 6 * 4 + 2] == 0);
+		assert(presenter.suspend());
+	});
+	sharedDC = nullptr;
+	sharedPixmap = nullptr;
 	XCloseDisplay(keepAlive);
 }

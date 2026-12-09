@@ -148,4 +148,40 @@ void testEglDC(gRC &rc, const char *fontPath)
 	dc = nullptr;
 	pixmap = nullptr;
 	font = nullptr;
+
+	ePtr<gPixmap> sharedPixmap = new gPixmap(eSize(width, height), 32, gPixmap::accelNever);
+	std::memset(sharedPixmap->surface->data, 0, height * sharedPixmap->surface->stride);
+	ePtr<gDC> softwareDC = new gDC(sharedPixmap);
+	gEGLPresenter presenter(sharedPixmap);
+	assert(presenter.isSuspended());
+	assert(!presenter.presentFrame());
+	rc.invoke([&]() { assert(presenter.startPbuffer(EGL_DEFAULT_DISPLAY)); });
+	{
+		gPainter painter(softwareDC);
+		painter.resetClip(gRegion(eRect(0, 0, width, height)));
+		painter.setForegroundColor(gRGB(200, 20, 10));
+		painter.fill(eRect(1, 1, 7, 7));
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(presenter.presentFrame() && presenter.lastPresentSucceeded());
+		checkPresentation(*sharedPixmap->surface);
+	});
+	assert(!presenter.presentFrame());
+	assert(presenter.lastPresentSucceeded());
+	{
+		gPainter painter(softwareDC);
+		painter.fill(eRect(8, 8, 3, 3));
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(presenter.presentFrame());
+		checkPresentation(*sharedPixmap->surface);
+		const uint8_t *pixel = static_cast<const uint8_t *>(sharedPixmap->surface->data) +
+			8 * sharedPixmap->surface->stride + 8 * 4;
+		assert(pixel[0] == 10 && pixel[1] == 20 && pixel[2] == 200);
+		assert(presenter.suspend());
+	});
+	softwareDC = nullptr;
+	sharedPixmap = nullptr;
 }

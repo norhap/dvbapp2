@@ -49,6 +49,9 @@ EGL and the native window must close before fallback begins. Failed cleanup or
 presentation suspends drawing until an explicit render-thread retry succeeds.
 Drawing commands submitted while suspended are discarded, so callers must
 request a full redraw after recovery.
+The experimental `gEGLPresenter` is separate from the drawing DC and can
+present a pixmap rendered by an existing DC, without replaying its commands.
+This alone does not integrate framebuffer pages, external clients or animations.
 There is no framebuffer presenter or application-level selection yet; Vu+
 animations and graphics handover remain unimplemented.
 Framebuffer initialization now skips creating a second main DC if another

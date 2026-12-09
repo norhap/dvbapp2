@@ -7,11 +7,11 @@
 #include <atomic>
 #include <functional>
 
-// Experimental CPU-drawn DC with EGL presentation. It is not a gMainDC and
-// is never selected automatically. Lifecycle operations must run on gRC's
-// render thread; the supplied 32-bit pixmap must remain owned by this DC.
-class gEGLDC : public gDC
+// Experimental presentation of a 32-bit CPU pixmap. All operations except
+// the atomic status queries must run on the rendering thread.
+class gEGLPresenter
 {
+	ePtr<gPixmap> m_pixmap;
 	gEGLContext m_context;
 	gTextureShader m_shader;
 	std::atomic<bool> m_suspended{true};
@@ -33,8 +33,10 @@ class gEGLDC : public gDC
 	bool present();
 
 public:
-	explicit gEGLDC(gPixmap *pixmap);
-	~gEGLDC() override;
+	explicit gEGLPresenter(gPixmap *pixmap);
+	~gEGLPresenter();
+	gEGLPresenter(const gEGLPresenter &) = delete;
+	gEGLPresenter &operator=(const gEGLPresenter &) = delete;
 
 	bool startPbuffer(EGLNativeDisplayType display);
 	// Provider must outlive the DC and remain available until suspend succeeds.
@@ -46,8 +48,17 @@ public:
 	bool startWindowWithFallback(INativeWindowProvider &provider, std::function<bool(gPixmap &)> fallbackPresent);
 	bool retryFallback();
 	bool suspend();
+	bool presentFrame();
 	bool lastPresentSucceeded() const { return m_lastPresentSucceeded.load(); }
 	bool usingFallback() const { return m_usingFallback.load(); }
-	int islocked() const override { return m_suspended.load(); }
+	bool isSuspended() const { return m_suspended.load(); }
+};
+
+// Experimental CPU-drawn DC; it is not a gMainDC or automatically selected.
+class gEGLDC : public gDC, public gEGLPresenter
+{
+public:
+	explicit gEGLDC(gPixmap *pixmap);
+	int islocked() const override { return isSuspended(); }
 	void exec(const gOpcode *opcode) override;
 };
