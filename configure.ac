@@ -343,6 +343,17 @@ if test x"$with_accelerationaccumulation" = xyes ; then
 fi
 
 
+AC_ARG_ENABLE([gles-shaders],
+	AS_HELP_STRING([--enable-gles-shaders], [build experimental GLES text shaders (does not enable the EGL renderer)]),
+	[enable_gles_shaders="$enableval"], [enable_gles_shaders=no])
+AS_CASE([$enable_gles_shaders], [yes|no], [], [AC_MSG_ERROR([--enable-gles-shaders accepts yes or no])])
+AS_IF([test "x$enable_gles_shaders" = "xyes"], [
+	PKG_CHECK_MODULES([GLES2], [glesv2])
+	PKG_CHECK_MODULES([EGL], [egl])
+	AC_DEFINE([ENABLE_GLES_SHADERS], [1], [Build experimental GLES text shaders])
+])
+AM_CONDITIONAL([ENABLE_GLES_SHADERS], [test "x$enable_gles_shaders" = "xyes"])
+
 AC_ARG_WITH(libvugles2,
 	AS_HELP_STRING([--with-libvugles2],[use libvugles2, yes or no]),
 	[with_libvugles2=$withval],[with_libvugles2=no])

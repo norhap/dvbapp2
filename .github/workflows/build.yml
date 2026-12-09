@@ -9,24 +9,39 @@ on:
 
 jobs:
   build:
-    name: Build enigma2
+    name: Build enigma2 (${{ matrix.variant }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [ framebuffer, gles-shaders ]
     container:
       image: ghcr.io/openatv/enigma2-buildenv/enigma2-buildenv:latest
       options: --user root
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install Mesa development dependencies
+        if: matrix.variant == 'gles-shaders'
+        run: |
+          apt-get update
+          apt-get install -y libegl-dev libgles-dev libgl1-mesa-dri
+
       - name: Build enigma2
         env:
           CC: "gcc-14"
           CXX: "g++-14"
+          BUILD_VARIANT: ${{ matrix.variant }}
         run: |
           echo "compiling enigma2"
           autoreconf -i
           export LIBS="-L/usr/lib/x86_64-linux-gnu -lpython3.13"
           export CPPFLAGS="-I/usr/include/python3.13"
-          ./configure PYTHON=python3.13 --with-libsdl=no --with-boxtype=nobox --enable-dependency-tracking ac_cv_prog_c_openmp=-fopenmp --with-gstversion=1.0 --with-textlcd
+          shader_option=--disable-gles-shaders
+          if [ "$BUILD_VARIANT" = gles-shaders ]; then
+            shader_option=--enable-gles-shaders
+          fi
+          ./configure PYTHON=python3.13 --with-libsdl=no --with-boxtype=nobox --enable-dependency-tracking ac_cv_prog_c_openmp=-fopenmp --with-gstversion=1.0 --with-textlcd "$shader_option"
           make
           export LD_LIBRARY_PATH="$(pkg-config --variable=libdir tuxbox-tuxtxt):/usr/local/lib:${LD_LIBRARY_PATH:-}"
           make -C main check

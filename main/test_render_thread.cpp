@@ -9,6 +9,9 @@
 
 void testGlyphDispatch(const char *fontPath);
 void testFontAtlas();
+#ifdef ENABLE_GLES_SHADERS
+void testGlesShader();
+#endif
 
 class TestDC : public gDC
 {
@@ -88,5 +91,8 @@ int main(int argc, char **argv)
 	rc = nullptr;
 	testGlyphDispatch(argv[1]);
 	testFontAtlas();
+#ifdef ENABLE_GLES_SHADERS
+	testGlesShader();
+#endif
 	return 0;
 }
