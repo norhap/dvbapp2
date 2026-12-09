@@ -63,7 +63,8 @@ image build; framebuffer remains the active renderer.
 
 For an isolated OE-Alliance **5.5.1** OpenSPA `vuduo4k` build, the external
 `meta-oe/recipes-oe-alliance/enigma2/enigma2.bb` uses `ENIGMA2_URI`, not this
-repository's development recipe. In a separate build directory's
+repository's development recipe. A shareable test layer and instructions are
+available in [meta-openspa-egl](meta-openspa-egl/README.md). Alternatively, in a separate build directory's
 `conf/local.conf`, an experimental override can be configured as follows:
 
 ```
