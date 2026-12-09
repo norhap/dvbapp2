@@ -7,6 +7,8 @@
 #include <thread>
 #include <vector>
 
+void testGlyphDispatch(const char *fontPath);
+
 class TestDC : public gDC
 {
 public:
@@ -23,8 +25,9 @@ public:
 	}
 };
 
-int main()
+int main(int argc, char **argv)
 {
+	assert(argc == 2);
 	eApplication app;
 	ePtr<gRC> rc = new gRC;
 	ePtr<TestDC> dc = new TestDC;
@@ -82,5 +85,6 @@ int main()
 		thread.join();
 	assert(count == 80);
 	rc = nullptr;
+	testGlyphDispatch(argv[1]);
 	return 0;
 }
