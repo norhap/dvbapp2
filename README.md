@@ -43,8 +43,12 @@ DC, atlas and texture cache, comparing glyph coverage with framebuffer output.
 This coverage comparison does not establish full GPU visual equivalence.
 An experimental CPU-drawn `gEGLDC` presents a 32-bit pixmap through EGL and
 tests suspension and restart with a pbuffer. It is not a main DC and is never
-selected automatically; it is not the accelerated openATV backend. Native
-window ownership, Vu+ animations and graphics handover remain unimplemented.
+selected automatically; it is not the accelerated openATV backend. Its optional
+fallback presenter is tested with a CPU pixmap and a simulated destination:
+EGL and the native window must close before fallback begins. Failed cleanup or
+presentation suspends drawing until an explicit render-thread retry succeeds.
+There is no framebuffer presenter or application-level selection yet; Vu+
+animations and graphics handover remain unimplemented.
 The optional `--enable-egl-native-tests` adds X11 window lifecycle tests; the
 CI runs them with Xvfb and Mesa. A separate mock NXPL test exercises the Vu+
 window provider's resource lifecycle, not its proprietary ABI or hardware.

@@ -3,24 +3,30 @@
 #include <lib/gdi/egl/gles_version.h>
 #include <lib/gdi/egl/gtexture_upload.h>
 
+#include <utility>
+
 gEGLDC::gEGLDC(gPixmap *pixmap) : gDC(pixmap)
 {
 }
 
 gEGLDC::~gEGLDC()
 {
-	if (m_contextOpen || m_provider)
+	if (m_contextOpen || m_provider || m_fallbackPresent)
 		eWarning("[gEGLDC] destroyed without suspending on the render thread");
 }
 
 bool gEGLDC::startPbuffer(EGLNativeDisplayType display)
 {
+	if (m_fallbackPresent) {
+		eWarning("[gEGLDC] suspend fallback presentation before starting EGL");
+		return false;
+	}
 	return start(display, EGLNativeWindowType(), true);
 }
 
 bool gEGLDC::startWindow(INativeWindowProvider &provider)
 {
-	if (m_contextOpen || m_provider || !validSurface()) {
+	if (m_contextOpen || m_provider || m_fallbackPresent || !validSurface()) {
 		eWarning("[gEGLDC] cannot start native window with active resources or invalid surface");
 		return false;
 	}
@@ -37,6 +43,46 @@ bool gEGLDC::startWindow(INativeWindowProvider &provider)
 			eWarning("[gEGLDC] native window cleanup requires a retry");
 		return false;
 	}
+	return true;
+}
+
+bool gEGLDC::startWindowWithFallback(INativeWindowProvider &provider, std::function<bool(gPixmap &)> fallbackPresent)
+{
+	if (!fallbackPresent || m_contextOpen || m_provider || m_fallbackPresent || !validSurface()) {
+		eWarning("[gEGLDC] cannot start fallback with active resources or invalid inputs");
+		return false;
+	}
+	const bool started = startWindow(provider);
+	m_fallbackPresent = std::move(fallbackPresent);
+	m_fallbackOwner = std::this_thread::get_id();
+	if (started)
+		return true;
+	m_lastPresentSucceeded.store(false);
+	eWarning("[gEGLDC] EGL startup failed; attempting fallback presentation");
+	return retryFallback();
+}
+
+bool gEGLDC::retryFallback()
+{
+	if (!m_fallbackPresent || !m_suspended.load()) {
+		eWarning("[gEGLDC] fallback retry requires a suspended DC and a presenter");
+		return false;
+	}
+	if (m_fallbackOwner != std::this_thread::get_id()) {
+		eWarning("[gEGLDC] fallback retry called outside the render thread");
+		return false;
+	}
+	if (!closeEgl()) {
+		eWarning("[gEGLDC] EGL cleanup failed; fallback must wait for a retry");
+		return false;
+	}
+	if (!validSurface() || !m_fallbackPresent(*m_pixmap)) {
+		eWarning("[gEGLDC] fallback presentation failed; drawing remains suspended");
+		return false;
+	}
+	m_usingFallback.store(true);
+	m_lastPresentSucceeded.store(true);
+	m_suspended.store(false);
 	return true;
 }
 
@@ -123,16 +169,19 @@ void gEGLDC::exec(const gOpcode *opcode)
 	const bool flush = opcode->opcode == gOpcode::flush;
 	gDC::exec(opcode);
 	if (flush) {
-		const bool success = present();
+		const bool success = m_usingFallback.load() ?
+			validSurface() && m_fallbackPresent && m_fallbackPresent(*m_pixmap) : present();
 		m_lastPresentSucceeded.store(success);
 		if (!success) {
 			eWarning("[gEGLDC] suspending drawing after failed presentation");
 			m_suspended.store(true);
+			if (m_fallbackPresent && !m_usingFallback.load() && !retryFallback())
+				eWarning("[gEGLDC] fallback requires an explicit retry");
 		}
 	}
 }
 
-bool gEGLDC::suspend()
+bool gEGLDC::closeEgl()
 {
 	if ((m_contextOpen || m_provider) && m_owner != std::this_thread::get_id()) {
 		eWarning("[gEGLDC] suspend called outside the render thread");
@@ -159,5 +208,19 @@ bool gEGLDC::suspend()
 		m_provider = nullptr;
 	}
 	m_owner = std::thread::id();
+	return true;
+}
+
+bool gEGLDC::suspend()
+{
+	if (m_fallbackPresent && m_fallbackOwner != std::this_thread::get_id()) {
+		eWarning("[gEGLDC] suspend called outside the fallback render thread");
+		return false;
+	}
+	if (!closeEgl())
+		return false;
+	m_usingFallback.store(false);
+	m_fallbackPresent = {};
+	m_fallbackOwner = std::thread::id();
 	return true;
 }

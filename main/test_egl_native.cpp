@@ -5,7 +5,9 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <cassert>
+#include <cstdint>
 #include <cstring>
+#include <vector>
 
 #ifdef NDEBUG
 #error "EGL native window tests require assertions"
@@ -133,4 +135,108 @@ void testEglNative(gRC &rc)
 	});
 	dc = nullptr;
 	pixmap = nullptr;
+
+	ePtr<gPixmap> fallbackPixmap = new gPixmap(eSize(16, 16), 32, gPixmap::accelNever);
+	std::memset(fallbackPixmap->surface->data, 0, fallbackPixmap->surface->stride * 16);
+	ePtr<gEGLDC> fallbackDC = new gEGLDC(fallbackPixmap);
+	X11TestWindow fallbackWindow;
+	std::vector<uint8_t> visible;
+	bool failPresent = false;
+	int fallbackCalls = 0;
+	auto fallbackPresent = [&](gPixmap &source) {
+		assert(eglGetCurrentContext() == EGL_NO_CONTEXT);
+		++fallbackCalls;
+		if (failPresent)
+			return false;
+		const uint8_t *data = static_cast<const uint8_t *>(source.surface->data);
+		visible.assign(data, data + source.surface->stride * source.surface->y);
+		return true;
+	};
+
+	rc.invoke([&]() {
+		assert(!fallbackDC->startWindowWithFallback(fallbackWindow, {}));
+		fallbackWindow.failInit = true;
+		failPresent = true;
+		assert(!fallbackDC->startWindowWithFallback(fallbackWindow, fallbackPresent));
+		assert(fallbackDC->islocked() && !fallbackDC->usingFallback());
+		assert(!fallbackDC->lastPresentSucceeded());
+		assert(fallbackCalls == 1 && fallbackWindow.suspendCalls == 1);
+	});
+	assert(!fallbackDC->retryFallback());
+	assert(!fallbackDC->suspend());
+	rc.invoke([&]() {
+		failPresent = false;
+		assert(fallbackDC->retryFallback());
+		assert(!fallbackDC->islocked() && fallbackDC->usingFallback());
+		assert(fallbackDC->lastPresentSucceeded() && fallbackCalls == 2);
+		assert(!fallbackDC->startWindow(fallbackWindow));
+		assert(!fallbackDC->startPbuffer(EGL_DEFAULT_DISPLAY));
+	});
+	{
+		gPainter painter(fallbackDC);
+		painter.resetClip(gRegion(eRect(0, 0, 4, 4)));
+		painter.setForegroundColor(gRGB(255, 0, 0));
+		painter.fill(eRect(0, 0, 4, 4));
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(fallbackDC->lastPresentSucceeded() && fallbackCalls == 3);
+		assert(visible[2] == 255);
+		assert(fallbackDC->suspend());
+		fallbackWindow.failInit = false;
+		std::memset(fallbackPixmap->surface->data, 0, fallbackPixmap->surface->stride * 16);
+		assert(fallbackDC->startWindowWithFallback(fallbackWindow, fallbackPresent));
+		assert(!fallbackDC->usingFallback());
+	});
+	{
+		gPainter painter(fallbackDC);
+		painter.resetClip(gRegion(eRect(0, 0, 4, 4)));
+		painter.setForegroundColor(gRGB(255, 0, 0));
+		painter.fill(eRect(0, 0, 2, 2));
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(fallbackDC->lastPresentSucceeded() && fallbackCalls == 3);
+		fallbackWindow.checkRedPixel();
+		fallbackPixmap->surface->x = 15;
+		fallbackWindow.failSuspend = true;
+	});
+	{
+		gPainter painter(fallbackDC);
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(fallbackDC->islocked() && !fallbackDC->usingFallback());
+		assert(!fallbackDC->lastPresentSucceeded() && fallbackCalls == 3);
+		fallbackPixmap->surface->x = 16;
+		assert(fallbackDC->retryFallback());
+		assert(fallbackDC->usingFallback() && fallbackCalls == 4);
+		assert(visible[2] == 255);
+	}, fallbackDC);
+	{
+		gPainter painter(fallbackDC);
+		painter.fill(eRect(0, 0, 8, 8));
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(fallbackDC->lastPresentSucceeded() && fallbackCalls == 5);
+		const int stride = fallbackPixmap->surface->stride;
+		assert(visible[3 * stride + 3 * 4 + 2] == 255);
+		assert(visible[6 * stride + 6 * 4 + 2] == 0);
+		failPresent = true;
+	});
+	{
+		gPainter painter(fallbackDC);
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(fallbackDC->islocked() && fallbackDC->usingFallback());
+		assert(!fallbackDC->lastPresentSucceeded() && fallbackCalls == 6);
+		failPresent = false;
+		assert(fallbackDC->retryFallback());
+		assert(fallbackDC->lastPresentSucceeded() && fallbackCalls == 7);
+		assert(fallbackDC->suspend());
+	});
+	fallbackDC = nullptr;
+	fallbackPixmap = nullptr;
 }
