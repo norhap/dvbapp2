@@ -61,7 +61,7 @@ After building, `make -C main check` runs headless Mesa software-rendering
 tests. This option does **not** enable an EGL renderer or configure an OE-Alliance
 image build; framebuffer remains the active renderer.
 
-For an isolated OE-Alliance **5.5.1** OpenSPA `vuduo4k` build, the external
+For an isolated OE-Alliance **6.0** OpenSPA `vuduo4k` build, the external
 `meta-oe/recipes-oe-alliance/enigma2/enigma2.bb` uses `ENIGMA2_URI`, not this
 repository's development recipe. A shareable test layer and instructions are
 available in [meta-openspa-egl](meta-openspa-egl/README.md). Alternatively, in a separate build directory's
@@ -70,11 +70,13 @@ available in [meta-openspa-egl](meta-openspa-egl/README.md). Alternatively, in a
 ```
 ENIGMA2_URI:pn-enigma2:vuduo4k = "git://github.com/norhap/dvbapp2;protocol=https;branch=egl-next"
 SRCREV:pn-enigma2:vuduo4k = "<full commit SHA from egl-next>"
-DEPENDS:append:pn-enigma2:vuduo4k = " harfbuzz virtual/egl virtual/libgles2"
+DEPENDS:append:pn-enigma2:vuduo4k = " virtual/egl virtual/libgles2"
 EXTRA_OECONF:append:pn-enigma2:vuduo4k = " --enable-gles-shaders --enable-vuplus-egl-provider"
 ```
 
-Set the build's distro to `openspa` and machine to `vuduo4k`. Inspect the
+Set the build's distro to `openspa` and machine to `vuduo4k`. Keep
+`ENABLE_E2EGL` disabled and ensure `MACHINE_FEATURES` does not contain `e2egl`:
+this branch does not implement OE 6.0's `--with-egl` renderer. Inspect the
 effective variables with `bitbake -e enigma2`, then try
 `bitbake -c compile enigma2` before building any image. This configuration has
 not yet been verified with BitBake or the real Vu+ toolchain; it does not
