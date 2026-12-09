@@ -8,6 +8,7 @@
 #include <vector>
 
 void testGlyphDispatch(const char *fontPath);
+void testFontAtlas();
 
 class TestDC : public gDC
 {
@@ -86,5 +87,6 @@ int main(int argc, char **argv)
 	assert(count == 80);
 	rc = nullptr;
 	testGlyphDispatch(argv[1]);
+	testFontAtlas();
 	return 0;
 }
