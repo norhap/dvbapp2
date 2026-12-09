@@ -35,6 +35,9 @@ An experimental, render-thread-only cache deduplicates small 8-bit textures by
 exact pixel and palette content. Cache IDs are borrowed until the next cache
 operation; clear the cache while its GL context is current, or report context
 loss after that context is destroyed. It is not connected to the renderer.
+An experimental GLES2 context lifecycle is tested on the render thread with a
+Mesa pbuffer. It requires exclusive EGL display ownership; native windows and
+Vu+ suspend/resume have not been validated.
 After building, `make -C main check` runs headless Mesa software-rendering
 tests. This option does **not** enable an EGL renderer or configure an OE-Alliance
 image build; framebuffer remains the active renderer.

@@ -1,6 +1,6 @@
 noinst_LIBRARIES += gdi/libenigma_gdi.a
 
-gdi_libenigma_gdi_a_CXXFLAGS = -O3 $(LIBSDL_CFLAGS) $(GLES2_CFLAGS)
+gdi_libenigma_gdi_a_CXXFLAGS = -O3 $(LIBSDL_CFLAGS) $(EGL_CFLAGS) $(GLES2_CFLAGS)
 
 gdi_libenigma_gdi_a_SOURCES = \
 	gdi/accel.cpp \
@@ -52,6 +52,7 @@ gdiinclude_HEADERS = \
 
 if ENABLE_GLES_SHADERS
 gdi_libenigma_gdi_a_SOURCES += \
+	gdi/egl/gegl_context.cpp \
 	gdi/egl/gles_version.cpp \
 	gdi/egl/gtexture_cache.cpp \
 	gdi/egl/gtexture_upload.cpp \
@@ -59,6 +60,7 @@ gdi_libenigma_gdi_a_SOURCES += \
 	gdi/egl/shader/gtexture_shader.cpp \
 	gdi/egl/shader/gtext_shader.cpp
 gdiinclude_HEADERS += \
+	gdi/egl/gegl_context.h \
 	gdi/egl/gles_version.h \
 	gdi/egl/gtexture_cache.h \
 	gdi/egl/gtexture_upload.h \

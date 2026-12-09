@@ -11,6 +11,7 @@ void testGlyphDispatch(const char *fontPath);
 void testFontAtlas();
 #ifdef ENABLE_GLES_SHADERS
 void testGlesShader();
+void testEglContext();
 #endif
 
 class TestDC : public gDC
@@ -88,6 +89,9 @@ int main(int argc, char **argv)
 	for (auto &thread : threads)
 		thread.join();
 	assert(count == 80);
+#ifdef ENABLE_GLES_SHADERS
+	rc->invoke([]() { testEglContext(); });
+#endif
 	rc = nullptr;
 	testGlyphDispatch(argv[1]);
 	testFontAtlas();
