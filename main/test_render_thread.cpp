@@ -14,7 +14,7 @@ void testFontAtlas();
 void testGlesShader();
 void testEglContext();
 void testEglTextPipeline(gRC &rc, const char *fontPath);
-void testEglDC(gRC &rc);
+void testEglDC(gRC &rc, const char *fontPath);
 #endif
 #ifdef ENABLE_EGL_NATIVE_TESTS
 void testEglNative(gRC &rc);
@@ -97,7 +97,7 @@ int main(int argc, char **argv)
 	assert(count == 80);
 #ifdef ENABLE_GLES_SHADERS
 	rc->invoke([]() { testEglContext(); });
-	testEglDC(*rc);
+	testEglDC(*rc, argv[1]);
 	testEglTextPipeline(*rc, argv[1]);
 #endif
 #ifdef ENABLE_EGL_NATIVE_TESTS

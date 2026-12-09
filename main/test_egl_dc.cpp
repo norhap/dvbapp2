@@ -1,5 +1,6 @@
 #include <lib/gdi/accel.h>
 #include <lib/gdi/egl/gegl_dc.h>
+#include <lib/gdi/font.h>
 #include <lib/gdi/grc.h>
 
 #include <cassert>
@@ -33,9 +34,12 @@ void checkPresentation(const gUnmanagedSurface &surface)
 }
 }
 
-void testEglDC(gRC &rc)
+void testEglDC(gRC &rc, const char *fontPath)
 {
 	gAccel accel;
+	fontRenderClass renderer;
+	assert(renderer.AddFont(fontPath, "egl-dc-test", 100) == "egl-dc-test");
+	ePtr<gFont> font = new gFont("egl-dc-test", 12);
 	ePtr<gPixmap> pixmap = new gPixmap(eSize(width, height), 32, gPixmap::accelNever);
 	std::memset(pixmap->surface->data, 0, height * pixmap->surface->stride);
 	ePtr<gEGLDC> dc = new gEGLDC(pixmap);
@@ -54,6 +58,37 @@ void testEglDC(gRC &rc)
 		painter.setForegroundColor(gRGB(5, 180, 90));
 		painter.fill(eRect(0, 0, 10, 10));
 		painter.clippop();
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(dc->lastPresentSucceeded());
+		checkPresentation(*pixmap->surface);
+	});
+
+	std::vector<uint8_t> beforeText(height * pixmap->surface->stride);
+	rc.invoke([&]() {
+		std::memcpy(beforeText.data(), pixmap->surface->data, beforeText.size());
+	});
+	{
+		gPainter painter(dc);
+		painter.resetClip(gRegion(eRect(0, 0, width, height)));
+		painter.setFont(font);
+		painter.setForegroundColor(gRGB(255, 255, 255));
+		painter.renderText(eRect(0, 0, width, height), "A", gPainter::RT_HALIGN_LEFT);
+		painter.flush();
+	}
+	rc.invoke([&]() {
+		assert(dc->lastPresentSucceeded());
+		assert(std::memcmp(beforeText.data(), pixmap->surface->data, beforeText.size()) != 0);
+		checkPresentation(*pixmap->surface);
+		uint8_t *pixel = static_cast<uint8_t *>(pixmap->surface->data);
+		pixel[0] = 17;
+		pixel[1] = 37;
+		pixel[2] = 73;
+		pixel[3] = 127;
+	});
+	{
+		gPainter painter(dc);
 		painter.flush();
 	}
 	rc.invoke([&]() {
@@ -112,4 +147,5 @@ void testEglDC(gRC &rc)
 	});
 	dc = nullptr;
 	pixmap = nullptr;
+	font = nullptr;
 }
