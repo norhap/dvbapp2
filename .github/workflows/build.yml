@@ -67,6 +67,23 @@ jobs:
           make -C main check
           if [ "$BUILD_VARIANT" = gles-shaders ]; then
             xvfb-run -a env EGL_PLATFORM=x11 LIBGL_ALWAYS_SOFTWARE=1 E2EGL_TEST_NATIVE_WINDOW=1 OPENSPA_EGL_DIAGNOSTICS=1 timeout 30s ./main/test_render_thread ./data/fonts/DejaVuSans.ttf
+            # Compile the legacy Vu+ animation branches as well. This header
+            # is compile-only and does not validate the proprietary ABI.
+            cat > "$mockdir/vuplus_gles.h" <<'EOF'
+          int gles_open();
+          void gles_close();
+          void gles_state_open();
+          void gles_state_close();
+          void gles_viewport(int, int, int);
+          int gles_is_animation();
+          void gles_do_animation();
+          void gles_flush();
+          void gles_set_buffer(unsigned int *);
+          void gles_set_animation(int, int, int, int, int);
+          void gles_set_animation_listbox(long, int, int, int, int);
+          void gles_set_flush(bool);
+          EOF
+            make -C lib -B gdi/libenigma_gdi_a-gfbdc.o gdi/libenigma_gdi_a-grc.o CPPFLAGS="-I$mockdir -DUSE_LIBVUGLES2 ${CPPFLAGS:-}"
           fi
           python3.13 -m compileall .
           echo done!
