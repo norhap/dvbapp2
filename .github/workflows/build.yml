@@ -39,11 +39,29 @@ jobs:
           export CPPFLAGS="-I/usr/include/python3.13"
           shader_option=--disable-gles-shaders
           native_option=--disable-egl-native-tests
+          vuplus_option=--disable-vuplus-egl-provider
           if [ "$BUILD_VARIANT" = gles-shaders ]; then
             shader_option=--enable-gles-shaders
             native_option=--enable-egl-native-tests
+            vuplus_option=--enable-vuplus-egl-provider
+            # Link-only NXPL stand-in: the separate lifecycle test supplies
+            # behavioral mocks, and no Vu+ hardware is accessed here.
+            mockdir="$(mktemp -d)"
+            gcc -x c -c -o "$mockdir/nxpl.o" - <<'EOF'
+          void NXPL_RegisterNexusDisplayPlatform(void) {}
+          void NXPL_UnregisterNexusDisplayPlatform(void) {}
+          void NXPL_GetDefaultNativeWindowInfoEXT(void) {}
+          void NXPL_CreateNativeWindowEXT(void) {}
+          void NXPL_DestroyNativeWindow(void) {}
+          void NxClient_Join(void) {}
+          void NxClient_Uninit(void) {}
+          EOF
+            ar rcs "$mockdir/libnxpl.a" "$mockdir/nxpl.o"
+            ar rcs "$mockdir/libdvb_client.a"
+            ar rcs "$mockdir/libdvb_base.a"
+            export LDFLAGS="-L$mockdir ${LDFLAGS:-}"
           fi
-          ./configure PYTHON=python3.13 --with-libsdl=no --with-boxtype=nobox --enable-dependency-tracking ac_cv_prog_c_openmp=-fopenmp --with-gstversion=1.0 --with-textlcd "$shader_option" "$native_option"
+          ./configure PYTHON=python3.13 --with-libsdl=no --with-boxtype=nobox --enable-dependency-tracking ac_cv_prog_c_openmp=-fopenmp --with-gstversion=1.0 --with-textlcd "$shader_option" "$native_option" "$vuplus_option"
           make
           export LD_LIBRARY_PATH="$(pkg-config --variable=libdir tuxbox-tuxtxt):/usr/local/lib:${LD_LIBRARY_PATH:-}"
           make -C main check

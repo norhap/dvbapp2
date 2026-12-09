@@ -347,20 +347,57 @@ AC_ARG_ENABLE([gles-shaders],
 	AS_HELP_STRING([--enable-gles-shaders], [build experimental GLES shaders (does not enable the EGL renderer)]),
 	[enable_gles_shaders="$enableval"], [enable_gles_shaders=no])
 AS_CASE([$enable_gles_shaders], [yes|no], [], [AC_MSG_ERROR([--enable-gles-shaders accepts yes or no])])
-AS_IF([test "x$enable_gles_shaders" = "xyes"], [
-	PKG_CHECK_MODULES([GLES2], [glesv2])
-	PKG_CHECK_MODULES([EGL], [egl])
-	AC_DEFINE([ENABLE_GLES_SHADERS], [1], [Build experimental GLES shaders])
-])
-AM_CONDITIONAL([ENABLE_GLES_SHADERS], [test "x$enable_gles_shaders" = "xyes"])
-
 AC_ARG_ENABLE([vuplus-egl-provider],
 	AS_HELP_STRING([--enable-vuplus-egl-provider], [build the experimental Vu+ NXPL window provider]),
 	[enable_vuplus_egl_provider="$enableval"], [enable_vuplus_egl_provider=no])
 AS_CASE([$enable_vuplus_egl_provider], [yes|no], [], [AC_MSG_ERROR([--enable-vuplus-egl-provider accepts yes or no])])
 AS_IF([test "x$enable_vuplus_egl_provider" = "xyes"], [
 	AS_IF([test "x$enable_gles_shaders" != "xyes"], [AC_MSG_ERROR([--enable-vuplus-egl-provider requires --enable-gles-shaders])])
-	PKG_CHECK_MODULES([NXPL], [nxpl])
+])
+AS_IF([test "x$enable_gles_shaders" = "xyes"], [
+	AS_IF([test "x$enable_vuplus_egl_provider" = "xyes"], [
+		PKG_CHECK_MODULES([GLES2], [glesv2], [], [GLES2_CFLAGS=""; GLES2_LIBS="-lGLESv2"])
+		PKG_CHECK_MODULES([EGL], [egl], [], [EGL_CFLAGS=""; EGL_LIBS="-lEGL"])
+	], [
+		PKG_CHECK_MODULES([GLES2], [glesv2])
+		PKG_CHECK_MODULES([EGL], [egl])
+	])
+	AC_DEFINE([ENABLE_GLES_SHADERS], [1], [Build experimental GLES shaders])
+])
+AM_CONDITIONAL([ENABLE_GLES_SHADERS], [test "x$enable_gles_shaders" = "xyes"])
+
+AS_IF([test "x$enable_vuplus_egl_provider" = "xyes"], [
+	PKG_CHECK_MODULES([NXPL], [nxpl], [], [NXPL_CFLAGS=""; NXPL_LIBS="-lnxpl -ldvb_client -ldvb_base"])
+	saved_CPPFLAGS="$CPPFLAGS"
+	saved_LIBS="$LIBS"
+	CPPFLAGS="$CPPFLAGS $EGL_CFLAGS $GLES2_CFLAGS $NXPL_CFLAGS"
+	LIBS="$EGL_LIBS $GLES2_LIBS $NXPL_LIBS $LIBS"
+	AC_MSG_CHECKING([whether the Vu+ EGL, GLES2 and NXPL libraries link])
+	AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+		#include <EGL/egl.h>
+		#include <GLES2/gl2.h>
+		extern void NXPL_RegisterNexusDisplayPlatform(void **, void *);
+		extern void NXPL_UnregisterNexusDisplayPlatform(void *);
+		extern void NXPL_GetDefaultNativeWindowInfoEXT(void *);
+		extern void *NXPL_CreateNativeWindowEXT(const void *);
+		extern void NXPL_DestroyNativeWindow(void *);
+		extern unsigned NxClient_Join(const void *);
+		extern void NxClient_Uninit(void);
+	]], [[
+		void *platform = 0;
+		char info[256];
+		NxClient_Join(0);
+		NXPL_RegisterNexusDisplayPlatform(&platform, 0);
+		NXPL_GetDefaultNativeWindowInfoEXT(info);
+		void *window = NXPL_CreateNativeWindowEXT(info);
+		NXPL_DestroyNativeWindow(window);
+		NXPL_UnregisterNexusDisplayPlatform(platform);
+		NxClient_Uninit();
+		eglGetDisplay(EGL_DEFAULT_DISPLAY);
+		glGetError();
+	]])], [AC_MSG_RESULT([yes])], [AC_MSG_FAILURE([Vu+ EGL, GLES2 or NXPL development libraries are missing or incomplete])])
+	CPPFLAGS="$saved_CPPFLAGS"
+	LIBS="$saved_LIBS"
 ])
 AM_CONDITIONAL([ENABLE_VUPLUS_EGL_PROVIDER], [test "x$enable_vuplus_egl_provider" = "xyes"])
 
