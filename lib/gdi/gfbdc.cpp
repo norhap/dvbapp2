@@ -228,13 +228,16 @@ void gFBDC::exec(const gOpcode *o)
 	case gOpcode::flush:
 	{
 #ifdef USE_LIBVUGLES2
+		const bool animating = gles_is_animation();
 #ifdef ENABLE_GLES_SHADERS
-		static unsigned int eglDiagnosticsFlushes = 0;
-		const bool logEglFlush = eglDiagnosticsFlushes < 4 && eglDiagnosticsEnabled();
+		static unsigned int eglDiagnosticsNormalFlushes = 0;
+		static unsigned int eglDiagnosticsAnimationFlushes = 0;
+		const bool logEglFlush = eglDiagnosticsEnabled() &&
+			(animating ? eglDiagnosticsAnimationFlushes < 4 : eglDiagnosticsNormalFlushes < 1);
 		if (logEglFlush)
-			logRenderThreadEglState("before Vu+ flush");
+			logRenderThreadEglState(animating ? "before Vu+ animation" : "before Vu+ normal flush");
 #endif
-		if (gles_is_animation())
+		if (animating)
 			gles_do_animation();
 		else
 			fb->blit();
@@ -242,8 +245,11 @@ void gFBDC::exec(const gOpcode *o)
 #ifdef ENABLE_GLES_SHADERS
 		if (logEglFlush)
 		{
-			logRenderThreadEglState("after Vu+ flush");
-			++eglDiagnosticsFlushes;
+			logRenderThreadEglState(animating ? "after Vu+ animation" : "after Vu+ normal flush");
+			if (animating)
+				++eglDiagnosticsAnimationFlushes;
+			else
+				++eglDiagnosticsNormalFlushes;
 		}
 #endif
 #else
