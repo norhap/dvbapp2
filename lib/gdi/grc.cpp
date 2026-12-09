@@ -2,6 +2,10 @@
 #include <fstream>
 #include <algorithm>
 #include <memory>
+#ifdef ENABLE_GLES_SHADERS
+#include <EGL/egl.h>
+#include <cstdlib>
+#endif
 #include <lib/gdi/grc.h>
 #include <lib/gdi/font.h>
 #include <lib/base/init.h>
@@ -15,6 +19,23 @@
 
 #ifdef GFX_DEBUG_DRAWRECT
 #include "../base/benchmark.h"
+#endif
+
+#ifdef ENABLE_GLES_SHADERS
+bool eglDiagnosticsEnabled()
+{
+	const char *value = std::getenv("OPENSPA_EGL_DIAGNOSTICS");
+	return value && value[0] == '1' && value[1] == '\0';
+}
+
+void logRenderThreadEglState(const char *stage)
+{
+	if (!eglDiagnosticsEnabled())
+		return;
+	eDebug("[EGL diagnostics] %s: context=%p display=%p draw=%p read=%p api=0x%x",
+		stage, eglGetCurrentContext(), eglGetCurrentDisplay(),
+		eglGetCurrentSurface(EGL_DRAW), eglGetCurrentSurface(EGL_READ), eglQueryAPI());
+}
 #endif
 
 #ifndef SYNC_PAINT
@@ -157,6 +178,9 @@ void *gRC::thread()
 		gles_state_open();
 		gles_viewport(720, 576, 720 * 4);
 	}
+#endif
+#ifdef ENABLE_GLES_SHADERS
+	logRenderThreadEglState("render thread startup");
 #endif
 #ifndef SYNC_PAINT
 	while (1)

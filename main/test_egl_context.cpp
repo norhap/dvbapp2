@@ -1,6 +1,7 @@
 #include <lib/gdi/egl/gegl_context.h>
 #include <lib/gdi/egl/gles_version.h>
 #include <lib/gdi/egl/shader/gshader.h>
+#include <lib/gdi/grc.h>
 
 #include <cassert>
 #include <cstdint>
@@ -20,6 +21,17 @@ void testEglContext()
 	assert(!context.swapBuffers());
 	assert(context.initPbuffer(EGL_DEFAULT_DISPLAY, 16, 16));
 	assert(eglGetCurrentContext() != EGL_NO_CONTEXT);
+	const EGLContext currentContext = eglGetCurrentContext();
+	const EGLDisplay currentDisplay = eglGetCurrentDisplay();
+	const EGLSurface drawSurface = eglGetCurrentSurface(EGL_DRAW);
+	const EGLSurface readSurface = eglGetCurrentSurface(EGL_READ);
+	const EGLenum currentApi = eglQueryAPI();
+	logRenderThreadEglState("context test");
+	assert(eglGetCurrentContext() == currentContext);
+	assert(eglGetCurrentDisplay() == currentDisplay);
+	assert(eglGetCurrentSurface(EGL_DRAW) == drawSurface);
+	assert(eglGetCurrentSurface(EGL_READ) == readSurface);
+	assert(eglQueryAPI() == currentApi);
 	assert(!context.initPbuffer(EGL_DEFAULT_DISPLAY, 16, 16));
 
 	gEGLContext other;

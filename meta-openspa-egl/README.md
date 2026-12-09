@@ -75,6 +75,16 @@ existentes en GitHub usan Mesa y llamadas NXPL simuladas. La receta Vu+ de
 OE 6.0 genera archivos `pkg-config` para EGL, GLES2 y NXPL. La comprobacion
 de enlace no verifica la estructura ABI de NXPL.
 
+Para diagnosticar la convivencia con las animaciones, una revision posterior
+que incluya `OPENSPA_EGL_DIAGNOSTICS` puede registrar el contexto EGL actual del
+hilo grafico al arrancar y alrededor de los primeros cuatro `gles_flush` Vu+.
+Actualizar `SRCREV` para incluir ese codigo y exportar
+`OPENSPA_EGL_DIAGNOSTICS=1` en el entorno del proceso Enigma2 antes de
+arrancarlo. Buscar `[EGL diagnostics]` en su registro. El diagnostico solo
+consulta el contexto del hilo grafico, no crea contextos ni cambia el
+renderizador, y no detecta contextos activos en otros hilos. Desactivar la
+variable despues de la prueba. El commit fijado arriba no incluye este codigo.
+
 Esta preparacion se ha contrastado con `oe-alliance-core` 6.0 en el commit
 `4594621feb72df904b72ebd3ca40eb773a0e21c6`; comprobar posibles cambios si
 se utiliza otra revision de OE 6.0.

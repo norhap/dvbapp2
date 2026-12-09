@@ -226,12 +226,26 @@ void gFBDC::exec(const gOpcode *o)
 		break;
 	}
 	case gOpcode::flush:
+	{
 #ifdef USE_LIBVUGLES2
+#ifdef ENABLE_GLES_SHADERS
+		static unsigned int eglDiagnosticsFlushes = 0;
+		const bool logEglFlush = eglDiagnosticsFlushes < 4 && eglDiagnosticsEnabled();
+		if (logEglFlush)
+			logRenderThreadEglState("before Vu+ flush");
+#endif
 		if (gles_is_animation())
 			gles_do_animation();
 		else
 			fb->blit();
 		gles_flush();
+#ifdef ENABLE_GLES_SHADERS
+		if (logEglFlush)
+		{
+			logRenderThreadEglState("after Vu+ flush");
+			++eglDiagnosticsFlushes;
+		}
+#endif
 #else
 		fb->blit();
 #endif
@@ -334,6 +348,7 @@ void gFBDC::exec(const gOpcode *o)
 		dinibot_accel_notify();
 #endif
 		break;
+	}
 	case gOpcode::sendShow:
 	{
 #ifdef HAVE_OSDANIMATION

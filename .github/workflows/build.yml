@@ -66,7 +66,7 @@ jobs:
           export LD_LIBRARY_PATH="$(pkg-config --variable=libdir tuxbox-tuxtxt):/usr/local/lib:${LD_LIBRARY_PATH:-}"
           make -C main check
           if [ "$BUILD_VARIANT" = gles-shaders ]; then
-            xvfb-run -a env EGL_PLATFORM=x11 LIBGL_ALWAYS_SOFTWARE=1 E2EGL_TEST_NATIVE_WINDOW=1 timeout 30s ./main/test_render_thread ./data/fonts/DejaVuSans.ttf
+            xvfb-run -a env EGL_PLATFORM=x11 LIBGL_ALWAYS_SOFTWARE=1 E2EGL_TEST_NATIVE_WINDOW=1 OPENSPA_EGL_DIAGNOSTICS=1 timeout 30s ./main/test_render_thread ./data/fonts/DejaVuSans.ttf
           fi
           python3.13 -m compileall .
           echo done!

@@ -52,6 +52,11 @@ request a full redraw after recovery.
 The experimental `gEGLPresenter` is separate from the drawing DC and can
 present a pixmap rendered by an existing DC, without replaying its commands.
 This alone does not integrate framebuffer pages, external clients or animations.
+For a diagnostic build with `--enable-gles-shaders`, setting
+`OPENSPA_EGL_DIAGNOSTICS=1` in the Enigma2 process environment logs the EGL
+context, display, surfaces and API on the render thread at startup and around
+the first four Vu+ animation-library flushes. These queries do not create an
+EGL context or change the renderer. A context on another thread is not detected.
 There is no framebuffer presenter or application-level selection yet; Vu+
 animations and graphics handover remain unimplemented.
 Framebuffer initialization now skips creating a second main DC if another

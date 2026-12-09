@@ -231,6 +231,12 @@ struct gOpcode
 
 #define MAXSIZE 2048
 
+#ifdef ENABLE_GLES_SHADERS
+// Read-only diagnostics; call only on the graphics thread.
+bool eglDiagnosticsEnabled();
+void logRenderThreadEglState(const char *stage);
+#endif
+
 /* gRC is the singleton which controls the fifo and dispatches commands */
 class gRC : public iObject, public sigc::trackable
 {
