@@ -13,6 +13,7 @@ void testFontAtlas();
 void testGlesShader();
 void testEglContext();
 void testEglTextPipeline(gRC &rc, const char *fontPath);
+void testEglDC(gRC &rc);
 #endif
 
 class TestDC : public gDC
@@ -92,6 +93,7 @@ int main(int argc, char **argv)
 	assert(count == 80);
 #ifdef ENABLE_GLES_SHADERS
 	rc->invoke([]() { testEglContext(); });
+	testEglDC(*rc);
 	testEglTextPipeline(*rc, argv[1]);
 #endif
 	rc = nullptr;

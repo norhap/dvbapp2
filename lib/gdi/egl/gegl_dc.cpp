@@ -1,0 +1,134 @@
+#include <lib/gdi/egl/gegl_dc.h>
+#include <lib/base/eerror.h>
+#include <lib/gdi/egl/gles_version.h>
+#include <lib/gdi/egl/gtexture_upload.h>
+
+gEGLDC::gEGLDC(gPixmap *pixmap) : gDC(pixmap)
+{
+}
+
+gEGLDC::~gEGLDC()
+{
+	if (m_contextOpen)
+		eWarning("[gEGLDC] destroyed without suspending on the render thread");
+}
+
+bool gEGLDC::startPbuffer(EGLNativeDisplayType display)
+{
+	return start(display, EGLNativeWindowType(), true);
+}
+
+bool gEGLDC::startWindow(EGLNativeDisplayType display, EGLNativeWindowType window)
+{
+	return start(display, window, false);
+}
+
+bool gEGLDC::start(EGLNativeDisplayType display, EGLNativeWindowType window, bool pbuffer)
+{
+	if (m_contextOpen || !m_pixmap || !m_pixmap->surface || m_pixmap->surface->bpp != 32 ||
+		m_pixmap->surface->bypp != 4 || !m_pixmap->surface->data ||
+		m_pixmap->surface->x <= 0 || m_pixmap->surface->y <= 0 ||
+		m_pixmap->surface->stride <= 0 || m_pixmap->surface->x > m_pixmap->surface->stride / 4) {
+		eWarning("[gEGLDC] already started or invalid 32-bit surface");
+		return false;
+	}
+	const int width = m_pixmap->surface->x;
+	const int height = m_pixmap->surface->y;
+	m_owner = std::this_thread::get_id();
+	const bool opened = pbuffer ? m_context.initPbuffer(display, width, height) :
+		m_context.initWindow(display, window, width, height);
+	if (!opened) {
+		m_contextOpen = !m_context.close();
+		if (!m_contextOpen)
+			m_owner = std::thread::id();
+		return false;
+	}
+	m_contextOpen = true;
+	m_previousGlesVersion = gles::version;
+	gles::version = 2;
+	if (!m_shader.init()) {
+		eWarning("[gEGLDC] texture shader initialization failed");
+		gles::version = m_previousGlesVersion;
+		m_contextOpen = !m_context.close();
+		if (!m_contextOpen)
+			m_owner = std::thread::id();
+		return false;
+	}
+	m_shaderReady = true;
+	m_width = width;
+	m_height = height;
+	m_lastPresentSucceeded.store(false);
+	m_suspended.store(false);
+	return true;
+}
+
+bool gEGLDC::present()
+{
+	if (!m_shaderReady || !m_context.makeCurrent())
+		return false;
+	gUnmanagedSurface *surface = m_pixmap->surface;
+	if (!surface || surface->x != m_width || surface->y != m_height || surface->bpp != 32) {
+		eWarning("[gEGLDC] surface changed while the EGL context was active");
+		return false;
+	}
+	const GLuint texture = uploadSurfaceTexture(*surface);
+	if (!texture)
+		return false;
+	glViewport(0, 0, surface->x, surface->y);
+	glDisable(GL_BLEND);
+	glDisable(GL_SCISSOR_TEST);
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	m_shader.setResolution(surface->x, surface->y);
+	const bool drawn = m_shader.drawTexture(0, 0, surface->x, surface->y, texture);
+	glDeleteTextures(1, &texture);
+	const GLenum error = glGetError();
+	if (!drawn || error != GL_NO_ERROR) {
+		eWarning("[gEGLDC] presentation failed: GL error 0x%x", error);
+		return false;
+	}
+	return m_context.swapBuffers();
+}
+
+void gEGLDC::exec(const gOpcode *opcode)
+{
+	if (m_suspended.load()) {
+		discardOpcode(opcode);
+		return;
+	}
+	const bool flush = opcode->opcode == gOpcode::flush;
+	gDC::exec(opcode);
+	if (flush) {
+		const bool success = present();
+		m_lastPresentSucceeded.store(success);
+		if (!success) {
+			eWarning("[gEGLDC] suspending drawing after failed presentation");
+			m_suspended.store(true);
+		}
+	}
+}
+
+bool gEGLDC::suspend()
+{
+	if (m_contextOpen && m_owner != std::this_thread::get_id()) {
+		eWarning("[gEGLDC] suspend called outside the render thread");
+		return false;
+	}
+	m_suspended.store(true);
+	if (!m_contextOpen)
+		return true;
+	if (m_shaderReady) {
+		if (!m_context.makeCurrent())
+			return false;
+		m_shader.release();
+		m_shaderReady = false;
+		gles::version = m_previousGlesVersion;
+	}
+	if (!m_context.close())
+		return false;
+	m_contextOpen = false;
+	m_owner = std::thread::id();
+	return true;
+}

@@ -41,6 +41,10 @@ Vu+ suspend/resume have not been validated.
 The checks also send text through the real render queue into a test-only GLES
 DC, atlas and texture cache, comparing glyph coverage with framebuffer output.
 This coverage comparison does not establish full GPU visual equivalence.
+An experimental CPU-drawn `gEGLDC` presents a 32-bit pixmap through EGL and
+tests suspension and restart with a pbuffer. It is not a main DC and is never
+selected automatically; it is not the accelerated openATV backend. Native
+window ownership, Vu+ animations and graphics handover remain unimplemented.
 After building, `make -C main check` runs headless Mesa software-rendering
 tests. This option does **not** enable an EGL renderer or configure an OE-Alliance
 image build; framebuffer remains the active renderer.
