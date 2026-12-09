@@ -31,6 +31,10 @@ The `egl-next` branch can compile the experimental GLES2 text, basic drawing and
 `--enable-gles-shaders` (requires the `egl` and `glesv2` development packages).
 It also includes a CPU-surface texture upload helper. Its textures are snapshots;
 the caller must manage their lifetime and re-upload after surface changes.
+An experimental, render-thread-only cache deduplicates small 8-bit textures by
+exact pixel and palette content. Cache IDs are borrowed until the next cache
+operation; clear the cache while its GL context is current, or report context
+loss after that context is destroyed. It is not connected to the renderer.
 After building, `make -C main check` runs headless Mesa software-rendering
 tests. This option does **not** enable an EGL renderer or configure an OE-Alliance
 image build; framebuffer remains the active renderer.
