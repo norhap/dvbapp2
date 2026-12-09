@@ -1,5 +1,8 @@
 #include <lib/base/ebase.h>
 #include <lib/gdi/grc.h>
+#ifdef HAVE_FRAMEBUFFER_INIT_TEST
+#include <lib/gdi/gfbdc.h>
+#endif
 
 #include <atomic>
 #include <cassert>
@@ -36,9 +39,36 @@ public:
 	}
 };
 
+#ifdef HAVE_FRAMEBUFFER_INIT_TEST
+class AlternativeMainDC : public gMainDC
+{
+public:
+	void setResolution(int, int, int) override {}
+};
+
+static void testFramebufferInit()
+{
+	ePtr<AlternativeMainDC> alternative = new AlternativeMainDC;
+	{
+		// Run the same framebuffer initializer at the current test runlevel.
+		gFBDCAutoInit init(-1);
+		ePtr<gMainDC> active;
+		assert(gMainDC::getInstance(active) == 0 && active.operator->() == alternative.operator->());
+	}
+	ePtr<gMainDC> active;
+	assert(gMainDC::getInstance(active) == 0 && active.operator->() == alternative.operator->());
+	active = nullptr;
+	alternative = nullptr;
+	assert(gMainDC::getInstance(active) != 0);
+}
+#endif
+
 int main(int argc, char **argv)
 {
 	assert(argc == 2);
+#ifdef HAVE_FRAMEBUFFER_INIT_TEST
+	testFramebufferInit();
+#endif
 	eApplication app;
 	ePtr<gRC> rc = new gRC;
 	ePtr<TestDC> dc = new TestDC;

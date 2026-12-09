@@ -2,7 +2,8 @@ AM_CPPFLAGS = \
 	-I$(top_srcdir) \
 	-I$(top_srcdir)/include \
 	-include Python.h \
-	-include $(top_builddir)/enigma2_config.h
+	-include $(top_builddir)/enigma2_config.h \
+	$(FB_INIT_TEST_CPPFLAGS)
 
 AM_CXXFLAGS = \
 	$(LIBSDL_CFLAGS) $(EGL_CFLAGS) $(GLES2_CFLAGS) $(EGL_TEST_X11_CFLAGS)
@@ -85,6 +86,10 @@ enigma2$(EXEEXT): $(enigma2_OBJECTS) $(enigma2_DEPENDENCIES) $(enigma2_LDADD_WHO
 
 EXTRA_DIST = test_render_thread.cpp test_glyph_dispatch.cpp test_font_atlas.cpp test_gles_shader.cpp test_gles_texture.cpp test_gles_upload.cpp test_gles_cache.cpp test_egl_context.cpp test_egl_text_pipeline.cpp test_egl_dc.cpp test_egl_native.cpp test_vuplus_provider.cpp
 CLEANFILES = test_render_thread.o test_glyph_dispatch.o test_font_atlas.o test_gles_shader.o test_gles_texture.o test_gles_upload.o test_gles_cache.o test_egl_context.o test_egl_text_pipeline.o test_egl_dc.o test_egl_native.o enigma-test.o test_render_thread$(EXEEXT) test_vuplus_provider$(EXEEXT)
+
+if !HAVE_LIBSDL
+FB_INIT_TEST_CPPFLAGS = -DHAVE_FRAMEBUFFER_INIT_TEST
+endif
 
 if ENABLE_GLES_SHADERS
 SHADER_TEST_OBJECTS = test_gles_shader.o test_gles_texture.o test_gles_upload.o test_gles_cache.o test_egl_context.o test_egl_text_pipeline.o test_egl_dc.o

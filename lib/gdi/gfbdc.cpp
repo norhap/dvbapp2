@@ -631,7 +631,38 @@ void gFBDC::reloadSettings()
 	setPalette();
 }
 
-eAutoInitPtr<gFBDC> init_gFBDC(eAutoInitNumbers::graphic-1, "GFBDC");
+void gFBDCAutoInit::initNow()
+{
+	if (m_dc)
+		return;
+
+	ePtr<gMainDC> existing;
+	if (!gMainDC::getInstance(existing))
+	{
+		eDebug("[gFBDC] main graphics device already initialized; skipping framebuffer");
+		return;
+	}
+
+	eDebug("[eInit] + (%d) GFBDC", rl);
+	m_dc = new gFBDC;
+}
+
+void gFBDCAutoInit::closeNow()
+{
+	m_dc = nullptr;
+}
+
+gFBDCAutoInit::gFBDCAutoInit(int runlevel) : eAutoInit(runlevel, "GFBDC")
+{
+	eInit::add(rl, this);
+}
+
+gFBDCAutoInit::~gFBDCAutoInit()
+{
+	eInit::remove(rl, this);
+}
+
+static gFBDCAutoInit init_gFBDC(eAutoInitNumbers::graphic-1);
 
 #ifdef HAVE_OSDANIMATION
 void setAnimation_current(int a) {

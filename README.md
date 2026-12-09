@@ -51,6 +51,9 @@ Drawing commands submitted while suspended are discarded, so callers must
 request a full redraw after recovery.
 There is no framebuffer presenter or application-level selection yet; Vu+
 animations and graphics handover remain unimplemented.
+Framebuffer initialization now skips creating a second main DC if another
+backend was already initialized, as in openATV. The current build does not
+initialize an alternative backend, so this does not enable EGL selection.
 The optional `--enable-egl-native-tests` adds X11 window lifecycle tests; the
 CI runs them with Xvfb and Mesa. A separate mock NXPL test exercises the Vu+
 window provider's resource lifecycle, not its proprietary ABI or hardware.

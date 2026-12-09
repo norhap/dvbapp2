@@ -6,6 +6,7 @@
 #include "gmaindc.h"
 
 #ifndef SWIG
+#include <lib/base/init.h>
 #include <mutex>
 
 class gFBDC: public gMainDC
@@ -45,6 +46,16 @@ public:
 	gFBDC();
 	virtual ~gFBDC();
 	int islocked() const { return fb->islocked(); }
+};
+
+class gFBDCAutoInit : protected eAutoInit
+{
+	ePtr<gFBDC> m_dc;
+	void initNow() override;
+	void closeNow() override;
+public:
+	explicit gFBDCAutoInit(int runlevel);
+	~gFBDCAutoInit() override;
 };
 #endif
 #ifdef HAVE_OSDANIMATION
