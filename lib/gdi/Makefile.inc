@@ -53,11 +53,13 @@ gdiinclude_HEADERS = \
 if ENABLE_GLES_SHADERS
 gdi_libenigma_gdi_a_SOURCES += \
 	gdi/egl/gles_version.cpp \
+	gdi/egl/gtexture_upload.cpp \
 	gdi/egl/shader/gshader.cpp \
 	gdi/egl/shader/gtexture_shader.cpp \
 	gdi/egl/shader/gtext_shader.cpp
 gdiinclude_HEADERS += \
 	gdi/egl/gles_version.h \
+	gdi/egl/gtexture_upload.h \
 	gdi/egl/shader/gshader.h \
 	gdi/egl/shader/gtexture_shader.h \
 	gdi/egl/shader/gtext_shader.h

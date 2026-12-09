@@ -29,7 +29,9 @@
 
 The `egl-next` branch can compile the experimental GLES2 text, basic drawing and texture shaders with
 `--enable-gles-shaders` (requires the `egl` and `glesv2` development packages).
-After building, `make -C main check` runs a headless Mesa software-rendering
+It also includes a CPU-surface texture upload helper. Its textures are snapshots;
+the caller must manage their lifetime and re-upload after surface changes.
+After building, `make -C main check` runs headless Mesa software-rendering
 tests. This option does **not** enable an EGL renderer or configure an OE-Alliance
 image build; framebuffer remains the active renderer.
 
