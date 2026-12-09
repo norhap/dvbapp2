@@ -47,6 +47,8 @@ selected automatically; it is not the accelerated openATV backend. Its optional
 fallback presenter is tested with a CPU pixmap and a simulated destination:
 EGL and the native window must close before fallback begins. Failed cleanup or
 presentation suspends drawing until an explicit render-thread retry succeeds.
+Drawing commands submitted while suspended are discarded, so callers must
+request a full redraw after recovery.
 There is no framebuffer presenter or application-level selection yet; Vu+
 animations and graphics handover remain unimplemented.
 The optional `--enable-egl-native-tests` adds X11 window lifecycle tests; the
