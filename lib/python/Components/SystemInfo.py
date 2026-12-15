@@ -327,11 +327,11 @@ try:
 except Exception:
 	oaBranch = ""
 commitLogs = [
-	("OpenSPA Enigma2", "https://github.com/OpenSPA/dvbapp2/commits%s" % branch),
+	("OpenSPA Enigma2", f"https://api.github.com/repos/OpenSPA/dvbapp2/commits{branch}"),
 	("OE-Alliance Core", f"https://api.github.com/repos/oe-alliance/oe-alliance-core/commits{oaBranch}"),
-	("OE-Alliance Plugins", "https://api.github.com/repos/oe-alliance/oe-alliance-plugins/commits"),
-	("Enigma2 Plugins", "https://api.github.com/repos/oe-alliance/enigma2-plugins/commits"),
-	("OpenWebif", "https://api.github.com/repos/E2OpenPlugins/e2openplugin-OpenWebif/commits")
+	("OE-Alliance Plugins", "https://api.github.com/search/commits?q=org:oe-alliance-plugins+is:public&sort=committer-date&order=desc&per_page=30"),
+	("OE-Mirrors", "https://api.github.com/search/commits?q=org:oe-mirrors+is:public&sort=committer-date&order=desc&per_page=30"),
+	("OpenWebif", "https://api.github.com/repos/oe-alliance/OpenWebif/commits")
 ]
 BoxInfo.setItem("InformationCommitLogs", commitLogs)
 # NOTE: Return the welcome text back to Information.py until SystemInfo can process translation requests.
@@ -421,6 +421,7 @@ BoxInfo.setItem("Power4x7Standby", fileExists("/proc/stb/fp/power4x7standby"))
 BoxInfo.setItem("Power4x7Suspend", fileExists("/proc/stb/fp/power4x7suspend"))
 BoxInfo.setItem("PowerLed", fileExists("/proc/stb/power/powerled"))
 BoxInfo.setItem("PowerLed2", fileExists("/proc/stb/power/powerled2"))
+BoxInfo.setItem("PowerLedRecordingBlink", fileExists("/sys/module/ledtrig_stbfp/parameters/blink"))
 BoxInfo.setItem("RecoveryMode", fileCheck("/proc/stb/fp/boot_mode") or BoxInfo.getItem("DreamOneTwo"))
 BoxInfo.setItem("Satfinder", isPluginInstalled("Satfinder"))
 BoxInfo.setItem("SmallFlash", BoxInfo.getItem("smallflash"))
