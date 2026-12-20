@@ -23,7 +23,7 @@ msgstr "Configurable"
 
 msgctxt "third event: 'third' event label"
 msgid "Later"
-msgstr "Luego"
+msgstr "Luego test"
 
 msgctxt "now/next: 'next' event label"
 msgid "Next"
