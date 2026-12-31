@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenSPA\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:19+0100\n"
+"POT-Creation-Date: 2026-12-30 17:36+0100\n"
 "PO-Revision-Date: 2026-10-24 21:10+0200\n"
 "Last-Translator: OpenSPA <openspateam@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -1518,7 +1518,7 @@ msgid "Add RecordTimer"
 msgstr "Añadir temporizador de grabación"
 
 msgid "Add Service"
-msgstr "Añadir canal"
+msgstr "Añadir Canal"
 
 msgid "Add service"
 msgstr "Añadir canal"
@@ -1543,6 +1543,9 @@ msgstr "Añadir canales a esta lista?"
 
 msgid "Add slots"
 msgstr "Añadir slots"
+
+msgid "Add Sub-Bouquet"
+msgstr "Añadir Sub-Bouquet"
 
 msgid "Add the current directory as a bookmark"
 msgstr "Añadir el directorio actual como favorito"
@@ -1868,6 +1871,9 @@ msgstr "Permitir grabaciones duplicadas"
 msgid "Allow guest access"
 msgstr "Permitir el acceso a los invitados"
 
+msgid "Allow NTLMv1 authentication"
+msgstr "Permitir autenticación NTLMv1"
+
 msgid "Allow quit movie player with exit"
 msgstr "Permitir salir del reproductor con exit"
 
@@ -2164,6 +2170,9 @@ msgstr "¿Estás seguro que quiere eliminar los canales de cable?"
 
 msgid "Are you sure to remove all terrestrial services?"
 msgstr "¿Estás seguro que quiere eliminar todos los canales terrestres?"
+
+msgid "Are you sure to remove this bouquet and all its sub-bouquets?"
+msgstr "¿Seguro que deseas eliminar este bouquet y todos sus sub-bouquets?"
 
 msgid "Are you sure to remove this entry?"
 msgstr "¿Seguro que quiere eliminar esta entrada?"
@@ -2930,14 +2939,11 @@ msgstr "lista negra"
 msgid "Blank screen"
 msgstr "Pantalla en blanco"
 
-msgid "Blink the display while recording"
-msgstr "Parpadeo de la pantalla durante la grabación"
-
-msgid "Blink the entire front panel display during recordings. This does not affect the REC symbol or the clock separator."
-msgstr "Parpadea toda la pantalla del panel frontal durante las grabaciones. Esto no afecta al símbolo REC ni al separador del reloj."
-
 msgid "Blink the power LED while recording"
 msgstr "Hacer parpadear el LED de encendido durante la grabación"
+
+msgid "Blinking Display"
+msgstr "Pantalla parpadeante"
 
 msgid "Blinking REC"
 msgstr "Parpadeo de REC"
@@ -3523,6 +3529,9 @@ msgstr "No se puede determinar el límite en el %s ..., ¡abortando!"
 
 msgid "Cannot find any signal ..., aborting!"
 msgstr "No se puede encontrar ninguna señal..., ¡abortando!"
+
+msgid "Cannot open '%s' as UTF-8 text."
+msgstr "No se puede abrir '%s' como texto UTF-8."
 
 msgid "Capacity"
 msgstr "Capacidad"
@@ -6432,6 +6441,12 @@ msgstr "Desactivar animaciones"
 msgid "Disable background scanning"
 msgstr "Deshabilitar la búsqueda en segundo plano"
 
+msgid "Disable Broadcast EIT for This Provider"
+msgstr "Desactivar EIT de emisión para este proveedor"
+
+msgid "Disable Broadcast EIT for This Service"
+msgstr "Desactivar EIT de emisión para este servicio"
+
 msgid "Disable Chkroot"
 msgstr "Deshabilitar Chkroot"
 
@@ -7459,6 +7474,12 @@ msgstr "Habilitar el símbolo de grabación parpadeando en el display LCD."
 
 msgid "Enable Bouquet Edit"
 msgstr "Habilitar edición de listas"
+
+msgid "Enable Broadcast EIT for This Provider"
+msgstr "Activar EIT de emisión para este proveedor"
+
+msgid "Enable Broadcast EIT for This Service"
+msgstr "Activar EIT de emisión para este servicio"
 
 msgid "Enable BT audio"
 msgstr "Habilitar audio BT"
@@ -10577,9 +10598,6 @@ msgstr "Inaccesible"
 msgid "Inactive"
 msgstr "Inactivo"
 
-msgid "inactive"
-msgstr "inactivo"
-
 msgid "Inadyn"
 msgstr "Inadyn"
 
@@ -11047,6 +11065,9 @@ msgstr "Inválido"
 
 msgid "Invalid Help Page"
 msgstr "Página de ayuda no válida"
+
+msgid "Invalid JSON response from WebIF. Status information may be out of date."
+msgstr "Respuesta JSON no válida del WebIF. La información de estado puede estar desactualizada."
 
 msgid "Invalid location!"
 msgstr "¡Ubicación incorrecta!"
@@ -12931,6 +12952,9 @@ msgstr "Mover el cursor de texto al ultimo carácter"
 msgid "Move these directories/files?"
 msgstr "Mover estos directorios/archivos?"
 
+msgid "Move To Bouquet"
+msgstr "Mover a Bouquet"
+
 msgid "Move to first item / screen"
 msgstr "Ir al primer elemento/pantalla"
 
@@ -13125,6 +13149,9 @@ msgstr "Moviendo archivos"
 
 msgid "Moving rotor and tuning DAB+ satellite feed..."
 msgstr "Movimiento del motor y sintonización de la señal satelital DAB+..."
+
+msgid "Moving the bouquet failed!"
+msgstr "¡Error al mover el bouquet!"
 
 msgid "Moving to position"
 msgstr "Moviendo a posición"
@@ -15406,6 +15433,9 @@ msgstr "Introduce el nombre del directorio nuevo:"
 msgid "Please enter a name for the new marker"
 msgstr "Pon un nombre para el nuevo marcador"
 
+msgid "Please enter a name for the new sub-bouquet"
+msgstr "Introduce un nombre para el nuevo sub-bouquet"
+
 msgid "Please enter a new filename, the extension may not be changed:"
 msgstr "Por favor, introduzca un nuevo nombre de archivo, la extensión no puede ser cambiada:"
 
@@ -17213,6 +17243,12 @@ msgstr "Eliminando tabla de particiones"
 msgid "Removing Service"
 msgstr "Desinstalando servicio"
 
+msgid "Removing the bouquet failed!"
+msgstr "¡Error al eliminar el bouquet!"
+
+msgid "Removing the bouquet files failed!"
+msgstr "¡Error al eliminar los archivos del bouquet!"
+
 msgid "Rename"
 msgstr "Renombrar"
 
@@ -18094,6 +18130,9 @@ msgstr "Redes Wi-Fi guardadas"
 
 msgid "Saving EPG Cache..."
 msgstr "Guardando caché EPG..."
+
+msgid "Saving the bouquet failed!"
+msgstr "¡Error al guardar el bouquet!"
 
 msgid "Saving time shift as movie now. This might take a while!"
 msgstr "Guardando timeshift como película. ¡Esto podría llevar un rato!"
@@ -25578,6 +25617,9 @@ msgstr "Utilice servidores ODoH"
 msgid "Use official channel numbering"
 msgstr "Usar la numeración oficial de canales"
 
+msgid "Use one connection for IPTV playback and recording"
+msgstr "Usar una sola conexión para reproducción y grabación de IPTV"
+
 msgid "Use only DNSSEC servers"
 msgstr "Utilice únicamente servidores DNSSEC"
 
@@ -26520,6 +26562,9 @@ msgstr "Cuando está habilitada, permite la conexión a puntos de acceso que no 
 msgid "When enabled, allow each storage device detected to be automatically exported as a Samba share."
 msgstr "Cuando esté habilitado, permita que cada dispositivo de almacenamiento detectado se exporte automáticamente como un recurso compartido de Samba."
 
+msgid "When enabled, allow Samba logins from old devices or Windows systems that still use NTLMv1. Not recommended: NTLMv1 is insecure and can expose your receiver and network to attackers. Only enable this as a last resort if login fails with the correct password."
+msgstr "Cuando está activado, permite el inicio de sesión de Samba desde dispositivos antiguos o sistemas de Windows que aún utilizan NTLMv1. No se recomienda: NTLMv1 no es seguro y puede exponer tu receptor y red a atacantes. Solo actívalo como último recurso si el inicio de sesión falla con la contraseña correcta."
+
 msgid "When enabled, allow Samba network access without a password."
 msgstr "Cuando está habilitada, permite el acceso a la red Samba sin contraseña."
 
@@ -26657,6 +26702,9 @@ msgstr "Cuando está habilitado, obtiene automáticamente la dirección IP, la m
 
 msgid "When enabled, opkg package manager output data will be added to the debug log file."
 msgstr "Cuando esta opción está habilitada, los datos de salida del gestor de paquetes opkg se añadirán al archivo de registro de depuración."
+
+msgid "When enabled, playback and recording of the same IPTV stream (service type 1) share one connection to the provider. Use this when your provider allows only one connection at a time."
+msgstr "Cuando está activado, la reproducción y la grabación del mismo stream IPTV (tipo de servicio 1) comparten una sola conexión con el proveedor. Úsalo cuando tu proveedor solo permita una conexión a la vez."
 
 msgid "When enabled, pressing '0' will zap you to the first channel in your first bouquet and delete your zap-history."
 msgstr "Cuando está habilitado, pulsar ‘0’ cambia de canal al primero del primer grupo y se borra el historial de zapping."
@@ -27343,6 +27391,9 @@ msgstr "Tu receptor puede usar un rango de búsqueda optimizado SCPC. Consulta e
 
 msgid "Your receiver can use tone amplitude. Consult your receiver's manual for more information."
 msgstr "Tu receptor puede usar amplitud de tono. Consulte el manual de su receptor para obtener más información."
+
+msgid "Your receiver does not have an Internet connection"
+msgstr "Tu receptor no tiene conexión a Internet"
 
 msgid "Your Receiver has a Software problem detected. Since the last reboot it has occurred %d times.\n"
 msgstr "Tu receptor tiene un problema de software. Ha ocurrido %d veces desde el último reinicio.\n"

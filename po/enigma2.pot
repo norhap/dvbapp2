@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenSPA Enigma2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:19+0100\n"
+"POT-Creation-Date: 2026-12-30 17:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1368,10 +1368,10 @@ msgstr ""
 msgid "Add RecordTimer"
 msgstr ""
 
-msgid "Add service"
+msgid "Add Service"
 msgstr ""
 
-msgid "Add Service"
+msgid "Add service"
 msgstr ""
 
 msgid "Add service names"
@@ -1393,6 +1393,9 @@ msgid "Add services to this bouquet?"
 msgstr ""
 
 msgid "Add slots"
+msgstr ""
+
+msgid "Add Sub-Bouquet"
 msgstr ""
 
 msgid "Add the current directory as a bookmark"
@@ -1680,6 +1683,9 @@ msgstr ""
 msgid "Allow guest access"
 msgstr ""
 
+msgid "Allow NTLMv1 authentication"
+msgstr ""
+
 msgid "Allow quit movie player with exit"
 msgstr ""
 
@@ -1954,6 +1960,9 @@ msgid "Are you sure to remove all cable services?"
 msgstr ""
 
 msgid "Are you sure to remove all terrestrial services?"
+msgstr ""
+
+msgid "Are you sure to remove this bouquet and all its sub-bouquets?"
 msgstr ""
 
 msgid "Are you sure to remove this entry?"
@@ -2667,13 +2676,10 @@ msgstr ""
 msgid "Blank screen"
 msgstr ""
 
-msgid "Blink the display while recording"
-msgstr ""
-
-msgid "Blink the entire front panel display during recordings. This does not affect the REC symbol or the clock separator."
-msgstr ""
-
 msgid "Blink the power LED while recording"
+msgstr ""
+
+msgid "Blinking Display"
 msgstr ""
 
 msgid "Blinking REC"
@@ -3248,6 +3254,9 @@ msgid "Cannot determine %s limit ..., aborting!"
 msgstr ""
 
 msgid "Cannot find any signal ..., aborting!"
+msgstr ""
+
+msgid "Cannot open '%s' as UTF-8 text."
 msgstr ""
 
 msgid "Capacity unit range"
@@ -5972,6 +5981,12 @@ msgstr ""
 msgid "Disable background scanning"
 msgstr ""
 
+msgid "Disable Broadcast EIT for This Provider"
+msgstr ""
+
+msgid "Disable Broadcast EIT for This Service"
+msgstr ""
+
 msgid "Disable Chkroot"
 msgstr ""
 
@@ -6901,6 +6916,12 @@ msgid "Enable blinking rec symbol on the LCD Display."
 msgstr ""
 
 msgid "Enable Bouquet Edit"
+msgstr ""
+
+msgid "Enable Broadcast EIT for This Provider"
+msgstr ""
+
+msgid "Enable Broadcast EIT for This Service"
 msgstr ""
 
 msgid "Enable BT audio"
@@ -9820,9 +9841,6 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
-msgid "inactive"
-msgstr ""
-
 msgid "Inadyn"
 msgstr ""
 
@@ -10231,6 +10249,9 @@ msgid "Invalid"
 msgstr ""
 
 msgid "Invalid Help Page"
+msgstr ""
+
+msgid "Invalid JSON response from WebIF. Status information may be out of date."
 msgstr ""
 
 msgid "Invalid location!"
@@ -11966,6 +11987,9 @@ msgstr ""
 msgid "Move these directories/files?"
 msgstr ""
 
+msgid "Move To Bouquet"
+msgstr ""
+
 msgid "Move to first item / screen"
 msgstr ""
 
@@ -12144,6 +12168,9 @@ msgid "Moving files"
 msgstr ""
 
 msgid "Moving rotor and tuning DAB+ satellite feed..."
+msgstr ""
+
+msgid "Moving the bouquet failed!"
 msgstr ""
 
 msgid "Moving to position"
@@ -14208,6 +14235,9 @@ msgstr ""
 msgid "Please enter a name for the new marker"
 msgstr ""
 
+msgid "Please enter a name for the new sub-bouquet"
+msgstr ""
+
 msgid "Please enter a new filename, the extension may not be changed:"
 msgstr ""
 
@@ -15820,6 +15850,12 @@ msgstr ""
 msgid "Removing Service"
 msgstr ""
 
+msgid "Removing the bouquet failed!"
+msgstr ""
+
+msgid "Removing the bouquet files failed!"
+msgstr ""
+
 msgid "Rename"
 msgstr ""
 
@@ -16604,6 +16640,9 @@ msgid "Saved Wi-Fi Networks"
 msgstr ""
 
 msgid "Saving EPG Cache..."
+msgstr ""
+
+msgid "Saving the bouquet failed!"
 msgstr ""
 
 msgid "Saving time shift files"
@@ -23470,6 +23509,9 @@ msgstr ""
 msgid "Use official channel numbering"
 msgstr ""
 
+msgid "Use one connection for IPTV playback and recording"
+msgstr ""
+
 msgid "Use only DNSSEC servers"
 msgstr ""
 
@@ -24339,6 +24381,9 @@ msgstr ""
 msgid "When enabled, allow each storage device detected to be automatically exported as a Samba share."
 msgstr ""
 
+msgid "When enabled, allow Samba logins from old devices or Windows systems that still use NTLMv1. Not recommended: NTLMv1 is insecure and can expose your receiver and network to attackers. Only enable this as a last resort if login fails with the correct password."
+msgstr ""
+
 msgid "When enabled, allow Samba network access without a password."
 msgstr ""
 
@@ -24460,6 +24505,9 @@ msgid "When enabled, obtain the IP address, subnet mask, gateway, and DNS settin
 msgstr ""
 
 msgid "When enabled, opkg package manager output data will be added to the debug log file."
+msgstr ""
+
+msgid "When enabled, playback and recording of the same IPTV stream (service type 1) share one connection to the provider. Use this when your provider allows only one connection at a time."
 msgstr ""
 
 msgid "When enabled, pressing '0' will zap you to the selected panic channel and delete your zap-history."
@@ -25052,6 +25100,9 @@ msgid "Your receiver can use SCPC optimized search range. Consult your receiver'
 msgstr ""
 
 msgid "Your receiver can use tone amplitude. Consult your receiver's manual for more information."
+msgstr ""
+
+msgid "Your receiver does not have an Internet connection"
 msgstr ""
 
 msgid "Your Receiver has a Software problem detected. Since the last reboot it has occurred %d times.\n"

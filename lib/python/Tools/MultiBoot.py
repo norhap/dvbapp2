@@ -270,12 +270,12 @@ class MultiBootClass():
 		bootDeviceList = BOOT_DEVICE_LIST
 		if fileHas("/proc/cmdline", "kexec=1"):
 			bootDeviceList = BOOT_DEVICE_LIST_VUPLUS
-		elif (model := fileReadLine("/proc/stb/info/model", default="", source=MODULE_NAME)) in ("gtcombo", "gtxcombo", "amlx3sd", "amlx4sd", "amlgxlsd"):
+		elif (model := fileReadLine("/proc/stb/info/model", default="", source=MODULE_NAME)) in ("gtcombo", "gtxcombo", "amlx3sd", "amlx4sd", "amlgxlsd", "abcomtwo"):
 			if model == "gtcombo" and not fileHas("/proc/cmdline", "gtx.emmc=1"):
 				return None, None  # The standalone C20 SD image has no internal slots.
 			bootOptions = "/dev/block/by-name/bootoptions"
 			bootDeviceList = (bootOptions, *(x for x in bootDeviceList if x != bootOptions))
-		elif model == "wetekplay2":
+		elif model in ("wetekplay2", "wetekhub"):
 			# The SD card and the eMMC can both carry STARTUP files. Take the boot partition (p1) of the disk with the running root first.
 			bootDevice = self.getWetekBootDevice()
 			if bootDevice:
